@@ -168,10 +168,10 @@ public static class ClaudeCodeCommands
         if (records.Count > 0)
             Toolscale.Evals.Running.Report.AppendBudget(RepoPaths.Resolve("evals/budget.md"), runId, model + " via Claude Code (subscription)", records, tasks.Count, trials, approved);
         // The summary covers the whole run id, earlier batches included.
-        var all = File.Exists(file) ? EvalRunner.Read(file) : records;
-        Console.WriteLine(EvalCommands.WriteSummary(runsDir, runId, all));
+        var whole = File.Exists(file) ? EvalRunner.Read(file) : records;
+        Console.WriteLine(EvalCommands.WriteSummary(runsDir, runId, whole));
         Console.WriteLine($"Batch: {records.Count} runs, API-equivalent ${records.Sum(r => r.CostUsd):F2}, paid by the subscription. " +
-                          $"Run {runId} now has {all.Count} runs.");
+                          $"Run {runId} now has {whole.Count} runs.");
         return stop.IsCancellationRequested ? 4 : 0;
     }
 
