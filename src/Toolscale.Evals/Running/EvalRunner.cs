@@ -55,11 +55,12 @@ public sealed class EvalRunner(Pricing pricing, IReadOnlyDictionary<string, Expe
                 spent += record.CostUsd;
                 records.Add(record);
                 File.AppendAllText(file, JsonSerializer.Serialize(record, JsonLines) + "\n");
-            }
 
-            log?.Invoke($"{record.Variant,-17} {record.TaskId} t{record.Trial} {(record.Success ? "ok  " : "FAIL")} " +
-                        $"steps {record.Steps,2} ${record.CostUsd:F4} {record.Milliseconds / 1000:F1}s total ${spent:F2}" +
-                        (record.Success ? "" : $"  {record.Failure ?? record.Reason}"));
+                // Inside the lock: one line at a time, and the logger need not be thread-safe.
+                log?.Invoke($"{record.Variant,-17} {record.TaskId} t{record.Trial} {(record.Success ? "ok  " : "FAIL")} " +
+                            $"steps {record.Steps,2} ${record.CostUsd:F4} {record.Milliseconds / 1000:F1}s total ${spent:F2}" +
+                            (record.Success ? "" : $"  {record.Failure ?? record.Reason}"));
+            }
         });
 
         if (stopped) log?.Invoke($"Stopped: spend ${spent:F2} reached the cap of ${plan.MaxUsd:F2}. {jobs.Count - records.Count} runs not started.");

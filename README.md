@@ -34,7 +34,8 @@ _No results yet._
 - [x] Variants 0–3 on Microsoft Agent Framework (2b uses Anthropic native tool search through the same `IChatClient`)
 - [x] 76 tasks (48 common, 17 long-tail, 11 multi-domain) with ground truth computed from [`fixtures/fixture.yaml`](fixtures/fixture.yaml)
 - [x] Eval runner, scorer, offline cost estimate, budget log, README table generator
-- [ ] Fixture organization seeded on GitHub (`toolscale seed`, `toolscale verify-fixture`)
+- [x] Fixture seeder and verifier with deterministic commit ids ([`docs/fixture.md`](docs/fixture.md))
+- [ ] Fixture organization created and seeded on GitHub (needs the owner: org creation is web-only)
 - [ ] First paid run
 - [ ] Code-mode sandbox (Deno in Docker, RPC to the host)
 - [ ] LangGraph twin

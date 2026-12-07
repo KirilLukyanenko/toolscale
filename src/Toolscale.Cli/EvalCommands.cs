@@ -108,6 +108,12 @@ public static class EvalCommands
             return 2;
         }
 
+        if (!a.Has("skip-verify") && !await FixtureCommands.VerifyAsync(s.Spec, token))
+        {
+            Console.Error.WriteLine("Not running: fix the fixture first (toolscale seed), or pass --skip-verify.");
+            return 3;
+        }
+
         var runId = a.Get("run-id") ?? $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{s.Settings.Model.Replace("claude-", "", StringComparison.Ordinal)}";
         var runs = RepoPaths.Resolve("evals/runs");
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
