@@ -14,3 +14,12 @@ Status: accepted (2026-12-07)
 ## Consequences
 - The README compares the two frameworks on the same agent: code size, how state, checkpoints and human approval
   are expressed, and the measured numbers.
+
+## Implementation notes (2026-12-07)
+- LangGraph 1.2.25, langgraph-checkpoint-sqlite 3.1.3, langchain-anthropic 1.9.0 on Python 3.13 (pinned in
+  `requirements.txt`). Thinking is adaptive (on by default on Opus 5.5) with `output_config.effort`; prompt caching
+  uses the same top-level `cache_control` breakpoint as the C# variants.
+- Parity: `toolscale export-twin` exports the operation texts, prompt and tasks; CI fails if the committed prompt or
+  tasks differ from what C# would export. Search parity is tested on five queries.
+- The `approve` node asks before it acts: every `interrupt()` comes first, and tools run only after the resume, since
+  LangGraph re-runs the node from the start on resume.

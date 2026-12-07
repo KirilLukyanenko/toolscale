@@ -28,3 +28,16 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  twin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      # The twin's prompt and tasks must be the ones the C# variants use.
+      - run: dotnet run --project src/Toolscale.Cli -- export-twin
+      - run: git diff --exit-code python/langgraph-twin/data/prompt.md python/langgraph-twin/data/tasks.json
+      - run: docker build -t toolscale-twin python/langgraph-twin
+      - run: docker run --rm --entrypoint python toolscale-twin -m pytest -q -p no:cacheprovider tests

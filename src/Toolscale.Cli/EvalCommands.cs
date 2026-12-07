@@ -191,7 +191,7 @@ public static class EvalCommands
     }
 
     /// <summary>Stand-ins used only to build tool lists for the estimate; never called.</summary>
-    private sealed class OfflineChatClient : IChatClient
+    internal sealed class OfflineChatClient : IChatClient
     {
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("Offline client.");
@@ -204,7 +204,7 @@ public static class EvalCommands
         public void Dispose() { }
     }
 
-    private sealed class OfflineGateway : IGitHubGateway
+    internal sealed class OfflineGateway : IGitHubGateway
     {
         public Task<ApiCallResult> CallAsync(ApiOperation operation, IReadOnlyDictionary<string, JsonElement> arguments, CallLog log, CancellationToken ct) =>
             throw new InvalidOperationException("Offline gateway.");

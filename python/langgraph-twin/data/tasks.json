@@ -1,0 +1,382 @@
+[
+  {
+    "id": "c01",
+    "tier": "common",
+    "prompt": "List the names of all repositories in the {org} organization."
+  },
+  {
+    "id": "c02",
+    "tier": "common",
+    "prompt": "Which repository in the {org} organization is archived? Answer with its name."
+  },
+  {
+    "id": "c03",
+    "tier": "common",
+    "prompt": "What topics does the repository {org}/atlas-api have?"
+  },
+  {
+    "id": "c04",
+    "tier": "common",
+    "prompt": "What is the default branch of {org}/atlas-web?"
+  },
+  {
+    "id": "c05",
+    "tier": "common",
+    "prompt": "Which licence does {org}/atlas-web use? Answer with its SPDX identifier."
+  },
+  {
+    "id": "c06",
+    "tier": "common",
+    "prompt": "List the numbers of all open issues (not pull requests) in {org}/atlas-api."
+  },
+  {
+    "id": "c07",
+    "tier": "common",
+    "prompt": "How many open issues in {org}/atlas-api have the label \u0022bug\u0022?"
+  },
+  {
+    "id": "c08",
+    "tier": "common",
+    "prompt": "Which open issues in {org}/atlas-api belong to the milestone \u0022v1.1\u0022? Give their numbers."
+  },
+  {
+    "id": "c09",
+    "tier": "common",
+    "prompt": "How many comments does issue #5 in {org}/atlas-api have?"
+  },
+  {
+    "id": "c10",
+    "tier": "common",
+    "prompt": "Which issue in {org}/atlas-api was closed as not planned? Answer with its number."
+  },
+  {
+    "id": "c11",
+    "tier": "common",
+    "prompt": "List the names of all labels defined in {org}/atlas-web."
+  },
+  {
+    "id": "c12",
+    "tier": "common",
+    "prompt": "What is the due date of the \u0022v1.2\u0022 milestone in {org}/atlas-api? Answer as YYYY-MM-DD."
+  },
+  {
+    "id": "c13",
+    "tier": "common",
+    "prompt": "Which milestone of {org}/atlas-api is closed? Answer with its title."
+  },
+  {
+    "id": "c14",
+    "tier": "common",
+    "prompt": "List the numbers of the open pull requests in {org}/atlas-api."
+  },
+  {
+    "id": "c15",
+    "tier": "common",
+    "prompt": "Is pull request #12 in {org}/atlas-api a draft?"
+  },
+  {
+    "id": "c16",
+    "tier": "common",
+    "prompt": "Which files does pull request #11 in {org}/atlas-api change? Give their paths."
+  },
+  {
+    "id": "c17",
+    "tier": "common",
+    "prompt": "How many commits does pull request #11 in {org}/atlas-api contain?"
+  },
+  {
+    "id": "c18",
+    "tier": "common",
+    "prompt": "How many line comments (review comments) were left on pull request #11 in {org}/atlas-api?"
+  },
+  {
+    "id": "c19",
+    "tier": "common",
+    "prompt": "List the tag names of all releases of {org}/atlas-api."
+  },
+  {
+    "id": "c20",
+    "tier": "common",
+    "prompt": "What is the tag of the latest release of {org}/atlas-web?"
+  },
+  {
+    "id": "c21",
+    "tier": "common",
+    "prompt": "Which release of {org}/atlas-api is marked as a prerelease? Answer with the release name."
+  },
+  {
+    "id": "c22",
+    "tier": "common",
+    "prompt": "List the branches of {org}/atlas-api."
+  },
+  {
+    "id": "c23",
+    "tier": "common",
+    "prompt": "Which branch of {org}/atlas-api is protected? Answer with its name."
+  },
+  {
+    "id": "c24",
+    "tier": "common",
+    "prompt": "How many commits are on the main branch of {org}/atlas-api?"
+  },
+  {
+    "id": "c25",
+    "tier": "common",
+    "prompt": "Who authored the commit \u0022Add Dockerfile\u0022 in {org}/atlas-api? Answer with the author\u0027s name."
+  },
+  {
+    "id": "c26",
+    "tier": "common",
+    "prompt": "Which files did the commit \u0022Add order history endpoint\u0022 in {org}/atlas-api change? Give their paths."
+  },
+  {
+    "id": "c27",
+    "tier": "common",
+    "prompt": "Which port does the Dockerfile of {org}/atlas-api expose?"
+  },
+  {
+    "id": "c28",
+    "tier": "common",
+    "prompt": "What memory limit is set in charts/atlas-api/values.yaml in {org}/atlas-infra?"
+  },
+  {
+    "id": "c29",
+    "tier": "common",
+    "prompt": "Which version of react does {org}/atlas-web depend on, according to its package.json?"
+  },
+  {
+    "id": "c30",
+    "tier": "common",
+    "prompt": "How many GitHub Actions workflows does {org}/atlas-api define?"
+  },
+  {
+    "id": "c31",
+    "tier": "common",
+    "prompt": "What are the names of the GitHub Actions workflows in {org}/atlas-api and {org}/atlas-web?"
+  },
+  {
+    "id": "c32",
+    "tier": "common",
+    "prompt": "What is the value of the GitHub Actions variable DOTNET_VERSION in {org}/atlas-api?"
+  },
+  {
+    "id": "c33",
+    "tier": "common",
+    "prompt": "List the deployment environments of {org}/atlas-web."
+  },
+  {
+    "id": "c34",
+    "tier": "common",
+    "prompt": "Which teams exist in the {org} organization? Give their slugs."
+  },
+  {
+    "id": "c35",
+    "tier": "common",
+    "prompt": "Which team is the parent of the \u0022sre\u0022 team in the {org} organization? Answer with its slug."
+  },
+  {
+    "id": "c36",
+    "tier": "common",
+    "prompt": "How many open issues (not pull requests) are there across all repositories of the {org} organization?"
+  },
+  {
+    "id": "c37",
+    "tier": "common",
+    "prompt": "Which open issues in {org}/atlas-web have the label \u0022accessibility\u0022? Give their numbers."
+  },
+  {
+    "id": "c38",
+    "tier": "common",
+    "prompt": "Is the wiki enabled for {org}/atlas-api?"
+  },
+  {
+    "id": "c39",
+    "tier": "common",
+    "prompt": "What is the homepage URL of {org}/atlas-web?"
+  },
+  {
+    "id": "c40",
+    "tier": "common",
+    "prompt": "What is the wait timer, in minutes, of the production environment of {org}/atlas-infra?"
+  },
+  {
+    "id": "c41",
+    "tier": "common",
+    "prompt": "Which commits on the main branch of {org}/atlas-api changed src/Atlas.Api/Inventory/StockLevel.cs? Give their commit messages."
+  },
+  {
+    "id": "c42",
+    "tier": "common",
+    "prompt": "How many commits is the branch experiment/grpc behind main in {org}/atlas-api?"
+  },
+  {
+    "id": "c43",
+    "tier": "common",
+    "prompt": "On the branch feature/bulk-import of {org}/atlas-api, what regular expression does BulkImport use to validate SKUs? Answer with the pattern only."
+  },
+  {
+    "id": "c44",
+    "tier": "common",
+    "prompt": "Who are the distinct authors of commits on the main branch of {org}/atlas-api? Give their names."
+  },
+  {
+    "id": "c45",
+    "tier": "common",
+    "prompt": "What is the state of the review on pull request #11 in {org}/atlas-api (for example APPROVED or COMMENTED)?"
+  },
+  {
+    "id": "c46",
+    "tier": "common",
+    "prompt": "One issue in {org}/atlas-web is locked. What is its lock reason?"
+  },
+  {
+    "id": "c47",
+    "tier": "common",
+    "prompt": "What is the description of the label \u0022priority:high\u0022 in {org}/atlas-api?"
+  },
+  {
+    "id": "c48",
+    "tier": "common",
+    "prompt": "What e-mail address does the security policy of {org}/atlas-api give for reporting vulnerabilities?"
+  },
+  {
+    "id": "l01",
+    "tier": "long-tail",
+    "prompt": "How many approving reviews does branch protection require before merging into main in {org}/atlas-api?"
+  },
+  {
+    "id": "l02",
+    "tier": "long-tail",
+    "prompt": "Does branch protection on main in {org}/atlas-api require a linear history?"
+  },
+  {
+    "id": "l03",
+    "tier": "long-tail",
+    "prompt": "Which organization-level GitHub Actions variables does the {org} organization define? Give their names."
+  },
+  {
+    "id": "l04",
+    "tier": "long-tail",
+    "prompt": "What is the value of the organization variable COMPANY_NAME in {org}?"
+  },
+  {
+    "id": "l05",
+    "tier": "long-tail",
+    "prompt": "Which repositories can the \u0022backend\u0022 team of {org} access? Give repository names."
+  },
+  {
+    "id": "l06",
+    "tier": "long-tail",
+    "prompt": "Which permission does the \u0022platform\u0022 team have on {org}/atlas-infra?"
+  },
+  {
+    "id": "l07",
+    "tier": "long-tail",
+    "prompt": "Which teams have access to {org}/atlas-api? Give their slugs."
+  },
+  {
+    "id": "l08",
+    "tier": "long-tail",
+    "prompt": "How many files are in the tree of the main branch of {org}/atlas-api, counting files in all directories?"
+  },
+  {
+    "id": "l09",
+    "tier": "long-tail",
+    "prompt": "What default permission does the GITHUB_TOKEN get in workflows of {org}/atlas-api: read or write?"
+  },
+  {
+    "id": "l10",
+    "tier": "long-tail",
+    "prompt": "Is GitHub Actions enabled for {org}/atlas-infra?"
+  },
+  {
+    "id": "l11",
+    "tier": "long-tail",
+    "prompt": "Are Dependabot vulnerability alerts enabled for {org}/atlas-api?"
+  },
+  {
+    "id": "l12",
+    "tier": "long-tail",
+    "prompt": "Is private vulnerability reporting enabled for {org}/atlas-web?"
+  },
+  {
+    "id": "l13",
+    "tier": "long-tail",
+    "prompt": "Which autolink key prefixes are configured in {org}/atlas-api?"
+  },
+  {
+    "id": "l14",
+    "tier": "long-tail",
+    "prompt": "Which reaction types were left on issue #3 in {org}/atlas-api? Use the API\u0027s reaction names (for example \u002B1, heart)."
+  },
+  {
+    "id": "l15",
+    "tier": "long-tail",
+    "prompt": "Is the tag v1.0.0 in {org}/atlas-api a lightweight tag or an annotated tag? Answer \u0022lightweight\u0022 or \u0022annotated\u0022."
+  },
+  {
+    "id": "l16",
+    "tier": "long-tail",
+    "prompt": "How many active GitHub Actions caches does {org}/atlas-api have?"
+  },
+  {
+    "id": "l17",
+    "tier": "long-tail",
+    "prompt": "What interaction limit is set on the {org} organization (for example existing_users or collaborators_only)?"
+  },
+  {
+    "id": "m01",
+    "tier": "multi-domain",
+    "prompt": "The open pull request in {org}/atlas-api says which issue it closes. What labels does that issue have?"
+  },
+  {
+    "id": "m02",
+    "tier": "multi-domain",
+    "prompt": "Which repositories in the {org} organization have at least one open issue labelled \u0022bug\u0022? Give repository names."
+  },
+  {
+    "id": "m03",
+    "tier": "multi-domain",
+    "prompt": "The latest non-prerelease release of {org}/atlas-api has a version number. Which issues were closed in the milestone with that version (for example v2.0 for release 2.0.0)? Give issue numbers."
+  },
+  {
+    "id": "m04",
+    "tier": "multi-domain",
+    "prompt": "The CODEOWNERS file of {org}/atlas-api names a team as the owner of everything (the * rule). Which repositories can that team access?"
+  },
+  {
+    "id": "m05",
+    "tier": "multi-domain",
+    "prompt": "The Release workflow of {org}/atlas-api deploys to a deployment environment. What is that environment\u0027s wait timer in minutes?"
+  },
+  {
+    "id": "m06",
+    "tier": "multi-domain",
+    "prompt": "The deploy workflow of {org}/atlas-web reads the Node.js version from a GitHub Actions variable. Which Node.js version is that?"
+  },
+  {
+    "id": "m07",
+    "tier": "multi-domain",
+    "prompt": "How many commits did Sam Novak author on the default branches of all repositories in the {org} organization?"
+  },
+  {
+    "id": "m08",
+    "tier": "multi-domain",
+    "prompt": "Which open issues in {org}/atlas-api belong to the milestone that is due in September 2026? Give their numbers."
+  },
+  {
+    "id": "m09",
+    "tier": "multi-domain",
+    "prompt": "List every repository in the {org} organization that is archived or has no licence."
+  },
+  {
+    "id": "m10",
+    "tier": "multi-domain",
+    "prompt": "Which release tag of {org}/atlas-api is the first to include the commit \u0022Round stock levels down instead of to nearest\u0022?"
+  },
+  {
+    "id": "m11",
+    "tier": "multi-domain",
+    "prompt": "Several repositories in {org} have a \u0022production\u0022 environment. Which repository\u0027s production environment has the longest wait timer?"
+  }
+]

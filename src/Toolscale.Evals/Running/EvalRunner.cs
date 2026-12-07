@@ -49,7 +49,7 @@ public sealed class EvalRunner(Pricing pricing, IReadOnlyDictionary<string, Expe
 
             var (trial, task, variant) = job;
             var run = await variant.RunAsync(new AgentTask(task.Id, task.Prompt), trial, token);
-            var record = ToRecord(plan, task, run);
+            var record = Record(plan.RunId, plan.Model, task, run);
             lock (gate)
             {
                 spent += record.CostUsd;
@@ -67,13 +67,14 @@ public sealed class EvalRunner(Pricing pricing, IReadOnlyDictionary<string, Expe
         return records;
     }
 
-    private RunRecord ToRecord(RunPlan plan, EvalTask task, AgentRun run)
+    /// <summary>Scores one finished run. Also used for runs made outside this process (the LangGraph twin).</summary>
+    public RunRecord Record(string runId, string model, EvalTask task, AgentRun run)
     {
         var score = Scorer.Score(task, truth[task.Id], run.Answer);
         var selection = Metrics.Selection(task, run.ApiCalls);
         return new RunRecord(
-            RunId: plan.RunId,
-            Model: plan.Model,
+            RunId: runId,
+            Model: model,
             Variant: run.Variant,
             TaskId: task.Id,
             Tier: task.Tier,
@@ -88,7 +89,7 @@ public sealed class EvalRunner(Pricing pricing, IReadOnlyDictionary<string, Expe
             CacheReadTokens: run.CacheReadTokens,
             CacheWriteTokens: run.CacheWriteTokens,
             OutputTokens: run.OutputTokens,
-            CostUsd: pricing.Cost(plan.Model, run),
+            CostUsd: pricing.Cost(model, run),
             Milliseconds: run.Milliseconds,
             ApiCalls: run.ApiCalls.Count,
             Operations: run.ApiCalls.Select(c => c.OperationId).Distinct().ToList(),

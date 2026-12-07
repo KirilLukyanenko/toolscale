@@ -15,6 +15,8 @@ public static class Commands
             case "tasks": return Tasks();
             case "seed": return await FixtureCommands.SeedAsync(new Args(rest));
             case "verify-fixture": return await FixtureCommands.VerifyAsync(new Args(rest));
+            case "export-twin": return TwinCommands.Export(new Args(rest));
+            case "import": return TwinCommands.Import(new Args(rest), rest.TakeWhile(r => !r.StartsWith("--", StringComparison.Ordinal)).ToList());
             case "estimate": return EvalCommands.Estimate(new Args(rest));
             case "eval": return await EvalCommands.EvalAsync(new Args(rest));
             case "report": return EvalCommands.Report(new Args(rest), rest.TakeWhile(r => !r.StartsWith("--", StringComparison.Ordinal)).ToList());
@@ -72,6 +74,8 @@ public static class Commands
               estimate [filters]      offline cost estimate, no API calls
               eval [filters] --max-usd <n> --approved "<who, when>"
                                       paid run: estimate, then run, budget line, summary
+              export-twin             write the 2a catalog, prompt and tasks for the LangGraph twin
+              import <run-id> <file> --model <m> --approved "..."   score runs made by the twin
               report <run-id>… [--readme]   summary table from runs.jsonl; --readme writes it into README.md
             filters: --variants 1,2a  --tasks c01,c02  --tier common  --limit 10  --trials 5  --model claude-opus-5-5
                      --effort medium  --parallel 4  --org toolscale-fixtures  --skip-verify

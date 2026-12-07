@@ -27,6 +27,26 @@ tool-selection accuracy, steps, tokens, latency, cost per variant). Every paid r
 _No results yet._
 <!-- results:end -->
 
+## LangGraph twin: the same agent in two frameworks
+
+Variant 2a also exists in Python on LangGraph ([`python/langgraph-twin`](python/langgraph-twin)), with a graph, a
+SQLite checkpointer and human approval (`interrupt()`) before its one write tool. Both run the same prompt, operation
+texts, tasks, gateway rules and scorer, so the difference is the framework.
+
+| | Microsoft Agent Framework (C#) | LangGraph (Python) |
+|---|---|---|
+| Agent loop | `ChatClientAgent` over `IChatClient`; `FunctionInvokingChatClient` runs tools until no tool calls remain | an explicit `StateGraph`: agent node, conditional edges on tool calls, tool and approval nodes |
+| Ending on an answer | `submit_answer` sets `FunctionInvokingChatClient.CurrentContext.Terminate` | routing to a `submit` node, then `END` |
+| Step cap | `MaximumIterationsPerRequest` | `recursion_limit` (counts graph steps, not model calls) |
+| State and resume | an `AgentSession` per conversation; you persist it yourself (`SerializeSession`) and restore it later | checkpointer per step under a thread id; resume in another process |
+| Human approval | wrap the tool in `ApprovalRequiredAIFunction`; the run returns a `ToolApprovalRequestContent` to answer on the next call (not used here: the C# variants have no write tools) | `interrupt()` in a node, `Command(resume=...)` to continue |
+| Provider features (deferred tools, server tool search, caching) | pass through the Anthropic `IChatClient` (`AdditionalProperties`, `AsAITool()`, `RawRepresentationFactory`) | `langchain-anthropic` parameters (`cache_control`, `output_config`) |
+| Metering | a `DelegatingChatClient` around the model | read `usage_metadata` on each `AIMessage` |
+| Code for this agent | ~70 lines in the variant + ~220 shared (agent base, metering, tools) | ~170 lines (graph and tools) |
+
+Measured numbers for both appear in the results table once the paid runs are approved.
+
+
 ## Status
 
 - [x] Architecture and decisions: [`docs/architecture.md`](docs/architecture.md), [`docs/adr/`](docs/adr/)
@@ -38,7 +58,7 @@ _No results yet._
 - [ ] Fixture organization created and seeded on GitHub (needs the owner: org creation is web-only)
 - [ ] First paid run
 - [x] Variant 4, code mode: typed TypeScript SDK, Deno in a locked-down Docker container, RPC to the host gateway
-- [ ] LangGraph twin
+- [x] LangGraph twin of variant 2a (graph, SQLite checkpointer, `interrupt()` before writes), scored by the same harness
 
 ## Run
 
