@@ -1,0 +1,6 @@
+{
+  "_source": "Anthropic list prices in USD per million tokens, read 2026-12-07. Cache write is the 5-minute TTL rate (1.25x input). Haiku 5.5 cache rates are derived from the usual ratios (write 1.25x, read 0.1x input), not read from the price page.",
+  "claude-opus-5-5": { "input": 4.00, "cacheWrite": 5.00, "cacheRead": 0.20, "output": 20.00 },
+  "claude-sonnet-5-5": { "input": 2.00, "cacheWrite": 2.50, "cacheRead": 0.10, "output": 10.00 },
+  "claude-haiku-5-5": { "input": 0.10, "cacheWrite": 0.125, "cacheRead": 0.01, "output": 0.50 }
+}

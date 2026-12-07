@@ -1,0 +1,18 @@
+{
+  "name": "atlas-web",
+  "private": true,
+  "version": "2.4.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "vite": "7.1.0",
+    "vitest": "4.0.0"
+  }
+}
