@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Toolscale.Agents/Toolscale.Agents.csproj" />
+    <Project Path="src/Toolscale.Cli/Toolscale.Cli.csproj" />
+    <Project Path="src/Toolscale.Core/Toolscale.Core.csproj" />
+    <Project Path="src/Toolscale.Evals/Toolscale.Evals.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Toolscale.UnitTests/Toolscale.UnitTests.csproj" />
+  </Folder>
+</Solution>

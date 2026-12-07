@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>toolscale</AssemblyName>
+    <RootNamespace>Toolscale.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Toolscale.Core\Toolscale.Core.csproj" />
+    <ProjectReference Include="..\Toolscale.Agents\Toolscale.Agents.csproj" />
+    <ProjectReference Include="..\Toolscale.Evals\Toolscale.Evals.csproj" />
+  </ItemGroup>
+</Project>
