@@ -51,4 +51,16 @@ public class ClaudeCodeTests
         var timeout = ClaudeCodeOutput.ToRun("1-curated", "t1", 1, null, "", Answered, 10, "timeout after 8 min", out _);
         Assert.Equal("timeout after 8 min", timeout.Failure);
     }
+
+    [Fact]
+    public void A_run_that_never_reached_the_model_is_not_scored()
+    {
+        var crash = ClaudeCodeOutput.ToRun("1-curated", "t1", 1, "", "usage limit reached", null, 10, null, out _);
+        Assert.True(ClaudeCodeOutput.ModelNeverRan(crash));
+
+        var gaveUp = ClaudeCodeOutput.ToRun("1-curated", "t1", 1,
+            """{"is_error":true,"subtype":"error_max_turns","num_turns":25,"usage":{"input_tokens":900,"output_tokens":40}}""", "",
+            new ClaudeCodeLog(null, null, []), 10, null, out _);
+        Assert.False(ClaudeCodeOutput.ModelNeverRan(gaveUp));
+    }
 }

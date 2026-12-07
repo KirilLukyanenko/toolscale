@@ -10,6 +10,13 @@ public sealed record ClaudeCodeLog(JsonElement? Answer, string? Notes, IReadOnly
 /// <summary>Turns the JSON that <c>claude -p --output-format json</c> prints, plus the bridge's log, into an <see cref="AgentRun"/>.</summary>
 public static class ClaudeCodeOutput
 {
+    /// <summary>
+    /// True when the run failed before the model did anything: no tokens and no GitHub call. That is a usage limit, a
+    /// login problem or a crash, not an answer, so the eval does not score it.
+    /// </summary>
+    public static bool ModelNeverRan(AgentRun run) =>
+        run.Failure is not null && run.ApiCalls.Count == 0 && run.ModelCalls.Sum(c => c.InputTokens + c.OutputTokens) == 0;
+
     /// <param name="stdout">Claude Code's stdout; null or unreadable when it crashed or timed out.</param>
     /// <param name="failure">A failure the host already knows about (a timeout).</param>
     /// <param name="reportedCostUsd">Claude Code's own API-equivalent figure, kept for comparison with ours.</param>

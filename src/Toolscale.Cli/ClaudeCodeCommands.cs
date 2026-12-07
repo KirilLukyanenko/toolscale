@@ -122,25 +122,57 @@ public static class ClaudeCodeCommands
         var records = new List<RunRecord>();
         var gate = new Lock();
 
-        var jobs = (from trial in Enumerable.Range(1, trials) from task in tasks from v in requested select (trial, task, v)).ToList();
-        Console.WriteLine($"Claude Code on the subscription: {jobs.Count} runs ({requested.Count} variants × {tasks.Count} tasks × {trials}), model {model}, effort {effort}.");
-        await Parallel.ForEachAsync(jobs, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(a.Get("parallel") ?? "2") }, async (job, ct) =>
+        // A run id can be filled in batches: jobs already in its runs.jsonl are skipped.
+        var file = Path.Combine(runsDir, runId, "runs.jsonl");
+        var done = File.Exists(file) ? EvalRunner.Read(file).Select(r => (r.Variant, r.TaskId, r.Trial)).ToHashSet() : [];
+        var jobs = (from trial in Enumerable.Range(1, trials) from task in tasks from v in requested select (trial, task, v))
+            .Where(j => !done.Contains((j.v + "@cc", j.task.Id, j.trial))).ToList();
+        Console.WriteLine($"Claude Code on the subscription: {jobs.Count} runs ({requested.Count} variants × {tasks.Count} tasks × {trials}" +
+                          (done.Count > 0 ? $", {done.Count} already in {runId}" : "") + $"), model {model}, effort {effort}.");
+        var unscored = 0;
+        using var stop = new CancellationTokenSource();
+        try
+        {
+        await Parallel.ForEachAsync(jobs, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(a.Get("parallel") ?? "2"), CancellationToken = stop.Token }, async (job, ct) =>
         {
             var r = await RunOneAsync(job.v, job.task.Prompt, spec.Org, model, effort, a.Get("tool-search"), catalog, job.task.Id, job.trial);
+            if (ClaudeCodeOutput.ModelNeverRan(r.Run))
+            {
+                // A usage limit, an auth problem or a crash before the first request: not the model's answer, so not scored.
+                lock (gate)
+                {
+                    Console.WriteLine($"{job.v + "@cc",-17} {job.task.Id} t{job.trial} SKIP not scored: {r.Run.Failure}");
+                    if (++unscored >= 3)
+                    {
+                        Console.WriteLine("Three runs in a row never reached the model: stopping. Rerun with the same --run-id to continue.");
+                        stop.Cancel();
+                    }
+                }
+
+                return;
+            }
+
             var record = runner.Record(runId, model, job.task, r.Run);
             lock (gate)
             {
+                unscored = 0;
                 records.Add(record);
                 File.AppendAllText(Path.Combine(runsDir, runId, "runs.jsonl"), JsonSerializer.Serialize(record) + "\n");
                 Console.WriteLine($"{record.Variant,-17} {record.TaskId} t{record.Trial} {(record.Success ? "ok  " : "FAIL")} turns {record.Steps,2} " +
                                   $"~${record.CostUsd:F4} {record.Milliseconds / 1000:F0}s" + (record.Success ? "" : $"  {record.Failure ?? record.Reason}"));
             }
         });
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
 
-        Toolscale.Evals.Running.Report.AppendBudget(RepoPaths.Resolve("evals/budget.md"), runId, model + " via Claude Code (subscription)", records, tasks.Count, trials, approved);
-        Console.WriteLine(EvalCommands.WriteSummary(runsDir, runId, records));
-        Console.WriteLine($"Run {runId}: {records.Count} runs, API-equivalent ${records.Sum(r => r.CostUsd):F2}, paid by the subscription.");
-        return 0;
+        if (records.Count > 0)
+            Toolscale.Evals.Running.Report.AppendBudget(RepoPaths.Resolve("evals/budget.md"), runId, model + " via Claude Code (subscription)", records, tasks.Count, trials, approved);
+        // The summary covers the whole run id, earlier batches included.
+        var all = File.Exists(file) ? EvalRunner.Read(file) : records;
+        Console.WriteLine(EvalCommands.WriteSummary(runsDir, runId, all));
+        Console.WriteLine($"Batch: {records.Count} runs, API-equivalent ${records.Sum(r => r.CostUsd):F2}, paid by the subscription. " +
+                          $"Run {runId} now has {all.Count} runs.");
+        return stop.IsCancellationRequested ? 4 : 0;
     }
 
     private sealed record CcResult(AgentRun Run, decimal ClaudeCodeCostUsd);
