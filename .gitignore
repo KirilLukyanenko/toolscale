@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 data/github-openapi/*.json
 .env
 evals/runs/**/transcripts/
+evals/cache/

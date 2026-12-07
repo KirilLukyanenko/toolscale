@@ -13,6 +13,9 @@ public static class Commands
             case "catalog": return Catalog();
             case "search": return Search(string.Join(' ', rest));
             case "tasks": return Tasks();
+            case "estimate": return EvalCommands.Estimate(new Args(rest));
+            case "eval": return await EvalCommands.EvalAsync(new Args(rest));
+            case "report": return EvalCommands.Report(new Args(rest), rest.TakeWhile(r => !r.StartsWith("--", StringComparison.Ordinal)).ToList());
             default: return await Task.FromResult(Usage());
         }
     }
@@ -62,6 +65,12 @@ public static class Commands
               catalog                 operation counts and tool-definition sizes per domain
               search <words>          BM25 search over the GET operations
               tasks                   every task with its expected answer, computed from the fixture
+              estimate [filters]      offline cost estimate, no API calls
+              eval [filters] --max-usd <n> --approved "<who, when>"
+                                      paid run: estimate, then run, budget line, summary
+              report <run-id>… [--readme]   summary table from runs.jsonl; --readme writes it into README.md
+            filters: --variants 1,2a  --tasks c01,c02  --tier common  --limit 10  --trials 5  --model claude-opus-5-5
+                     --effort medium  --parallel 4  --org toolscale-fixtures
             """);
         return 1;
     }

@@ -31,9 +31,11 @@ _No results yet._
 
 - [x] Architecture and decisions: [`docs/architecture.md`](docs/architecture.md), [`docs/adr/`](docs/adr/)
 - [x] OpenAPI catalog (1,288 operations), BM25 operation search, read-only GitHub gateway, response shaper
-- [ ] Variants 0–4 on Microsoft Agent Framework / Messages API
-- [ ] Fixture organization and 50+ tasks with deterministic ground truth
-- [ ] Eval runner, scorer, budget log, README table
+- [x] Variants 0–3 on Microsoft Agent Framework (2b uses Anthropic native tool search through the same `IChatClient`)
+- [x] 76 tasks (48 common, 17 long-tail, 11 multi-domain) with ground truth computed from [`fixtures/fixture.yaml`](fixtures/fixture.yaml)
+- [x] Eval runner, scorer, offline cost estimate, budget log, README table generator
+- [ ] Fixture organization seeded on GitHub (`toolscale seed`, `toolscale verify-fixture`)
+- [ ] First paid run
 - [ ] Code-mode sandbox (Deno in Docker, RPC to the host)
 - [ ] LangGraph twin
 
@@ -41,8 +43,19 @@ _No results yet._
 
 ```powershell
 dotnet test Toolscale.slnx
-dotnet run --project src/Toolscale.Cli -- catalog
+dotnet run --project src/Toolscale.Cli -- catalog                  # operations and tool-definition sizes per domain
 dotnet run --project src/Toolscale.Cli -- search "reviews on a pull request"
+dotnet run --project src/Toolscale.Cli -- tasks                    # every task with its expected answer
+dotnet run --project src/Toolscale.Cli -- estimate --trials 5      # offline cost estimate, no API calls
+```
+
+A paid run (needs `ANTHROPIC_API_KEY` or `ant auth login`, and `TOOLSCALE_GITHUB_TOKEN`, a read-only token for the
+fixture organization). It refuses to start without a spending cap and a recorded approval, prints the estimate first,
+stops at the cap, and appends a line to [`evals/budget.md`](evals/budget.md):
+
+```powershell
+dotnet run --project src/Toolscale.Cli -- eval --variants 1,2a --tier common --trials 5 --max-usd 20 --approved 'owner, 2026-12-07, USD 20'
+dotnet run --project src/Toolscale.Cli -- report <run-id> --readme
 ```
 
 Commits are scanned for secrets by gitleaks: run `git config core.hooksPath .githooks` once per clone.

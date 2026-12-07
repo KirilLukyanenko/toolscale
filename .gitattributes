@@ -2,3 +2,4 @@
 *.gz binary
 *.sh text eol=lf
 .githooks/* text eol=lf
+fixtures/files/** -text

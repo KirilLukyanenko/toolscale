@@ -8,17 +8,28 @@ public sealed record ModelPrice(decimal Input, decimal CacheWrite, decimal Cache
 
 public sealed class Pricing(IReadOnlyDictionary<string, ModelPrice> prices)
 {
-    public static Pricing Load(string path) =>
-        new(JsonSerializer.Deserialize<Dictionary<string, ModelPrice>>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!
-            .Where(p => !p.Key.StartsWith('_'))
-            .ToDictionary());
+    private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>Loads the price table; keys starting with "_" are notes, not models.</summary>
+    public static Pricing Load(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        return new(doc.RootElement.EnumerateObject()
+            .Where(p => !p.Name.StartsWith('_'))
+            .ToDictionary(p => p.Name, p => p.Value.Deserialize<ModelPrice>(Options)!));
+    }
+
+    public IEnumerable<string> Models => prices.Keys;
 
     public ModelPrice For(string model) =>
         prices.TryGetValue(model, out var p) ? p : throw new InvalidOperationException($"No price for model {model} in evals/prices.json.");
 
-    public decimal Cost(string model, AgentRun run)
+    public decimal Cost(string model, AgentRun run) =>
+        Cost(model, run.UncachedInputTokens, run.CacheWriteTokens, run.CacheReadTokens, run.OutputTokens);
+
+    public decimal Cost(string model, long input, long cacheWrite, long cacheRead, long output)
     {
         var p = For(model);
-        return (run.UncachedInputTokens * p.Input + run.CacheWriteTokens * p.CacheWrite + run.CacheReadTokens * p.CacheRead + run.OutputTokens * p.Output) / 1_000_000m;
+        return (input * p.Input + cacheWrite * p.CacheWrite + cacheRead * p.CacheRead + output * p.Output) / 1_000_000m;
     }
 }

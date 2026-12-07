@@ -38,7 +38,7 @@ public abstract class ChatAgentVariant(IChatClient model, IGitHubGateway gateway
         {
             var tools = BuildTools(run);
             tools.Add(CommonTools.SubmitAnswer(run));
-            var agent = CreateAgent("main", Prompts.Core(settings) + "\n\n" + ToolGuide, tools, run, settings.MaxSteps);
+            var agent = CreateAgent("main", Instructions, tools, run, settings.MaxSteps);
             var response = await agent.RunAsync(task.Prompt, cancellationToken: timeout.Token);
             text = response.Text;
         }
@@ -57,6 +57,17 @@ public abstract class ChatAgentVariant(IChatClient model, IGitHubGateway gateway
         return new AgentRun(Name, task.Id, trial, run.Answer, run.Notes, failure, run.ModelCalls, run.ApiCalls.Calls,
             Stopwatch.GetElapsedTime(started).TotalMilliseconds, text);
     }
+
+    /// <summary>The tools this variant sends to the model, built against a throwaway run (for estimates and docs).</summary>
+    public IReadOnlyList<AITool> InspectTools()
+    {
+        var tools = BuildTools(new RunContext());
+        tools.Add(CommonTools.SubmitAnswer(new RunContext()));
+        return [.. tools];
+    }
+
+    /// <summary>The system prompt this variant sends.</summary>
+    public string Instructions => Prompts.Core(settings) + "\n\n" + ToolGuide;
 
     /// <summary>Builds an agent whose every model request is metered into <paramref name="run"/>.</summary>
     protected ChatClientAgent CreateAgent(string name, string instructions, IList<AITool> tools, RunContext run, int maxSteps)
