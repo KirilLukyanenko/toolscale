@@ -19,35 +19,44 @@ Anthropic C# SDK (`IChatClient`), plus a LangGraph twin of one variant for compa
 
 ## Results
 
-**Pilot, 2026-12-07.** 10 of the 76 tasks: 4 common, 4 long-tail, 2 multi-domain. One trial each, Claude Opus 5.5 at
-effort medium. The runs went through Claude Code on a subscription ([ADR-0011](docs/adr/0011-claude-code-runs.md)), so
-`@cc` rows run in Claude Code's loop. Variants 2b and 3 need the API and are not in it yet. `$` is what the reported
-tokens would cost at API prices ([`evals/prices.json`](evals/prices.json)). Ten tasks and one trial are enough to see
-the shape, not to rank close variants: the full matrix (76 tasks × 5 trials) is next.
+**Full matrix, 2026-12-07.** All 76 tasks (48 common, 17 long-tail, 11 multi-domain), five trials each, 1,520 runs.
+Claude Opus 5.5 at effort medium. The runs went through Claude Code on a subscription
+([ADR-0011](docs/adr/0011-claude-code-runs.md)), so `@cc` rows run in Claude Code's loop. Variants 2b and 3 need the
+API and are not in it yet. `$` is what the reported tokens would cost at API prices
+([`evals/prices.json`](evals/prices.json)): about $102 for the whole matrix, paid by the subscription. pass^5 is the
+share of tasks solved in all five trials.
 
-What the pilot shows:
-- **Opus did not get lost among 669 tools.** It found the right operation every time. The price is input: about
-  776K tokens a run, against 9–31K for the other variants. With the prefix cached, a warm run costs about $0.16, and
-  the first run of the batch $1.34 for writing the cache. That is 8–15× the cost of variants 2a and 4.
-- **The curated set fails exactly on the long tail.** Its 33 tools cover common work, so all 4 long-tail tasks ended
-  with "cannot be determined" (tag type, autolinks, a repository's teams, branch protection details). It did not guess.
-- **Tool search (2a) and code mode (4) solved everything at the lowest cost.** Code mode used the fewest tokens: the
-  intermediate data stays in the sandbox.
+What it shows:
+- **Opus did not get lost among 669 tools.** Variant 0 solved 99.7% of runs, as many as tool search. The cost is
+  input: about 786K tokens a run against 12–29K for the others, so $0.19 a run, 7–8× variants 2a and 4. Even that
+  price depends on the prompt cache: 99% of those tokens are cache reads, and uncached the same runs would cost
+  about $3.15 each.
+- **The curated set fails exactly on the long tail.** Its 33 tools cover common work (100%), but it solved only 2 of
+  the 17 long-tail tasks (team repositories, Actions permissions, autolinks, vulnerability settings and so on) and
+  failed the one multi-domain task (m04) that needs a team's repositories. It answered "cannot be determined" every time and never
+  guessed.
+- **Tool search (2a) and code mode (4) solved everything at the lowest cost.** Code mode is the cheapest per run
+  ($0.023): intermediate data stays in the sandbox. Its few misses are format, not knowledge: once it ended without
+  calling `submit_answer`, and on c31 ("workflows in atlas-api and atlas-web") every variant except 0 once grouped
+  the names by repository instead of returning one list. The wording invites that; the scorer stays strict.
+- **What decides between them is the cost and the long tail, not accuracy on common work.** On common tasks all four
+  are at 99–100%.
 
+The 10-task pilot that came first ([`evals/runs/pilot-cc-opus/`](evals/runs/pilot-cc-opus/)) showed the same picture.
 Every run that used a model is in [`evals/budget.md`](evals/budget.md); raw runs are in
-[`evals/runs/pilot-cc-opus/`](evals/runs/pilot-cc-opus/).
+[`evals/runs/full-cc-opus/`](evals/runs/full-cc-opus/).
 
 <!-- results:start -->
-**claude-opus-5-5**, 10 tasks, run `pilot-cc-opus`
+**claude-opus-5-5**, 76 tasks, run `full-cc-opus`
 
-| Variant | Success | pass^1 | F1 | Success common | Success long-tail | Success multi-domain | Tool recall | Tool precision | Steps | Input tok | Cache read | Output tok | p50 s | p95 s | $/run | $/success |
+| Variant | Success | pass^5 | F1 | Success common | Success long-tail | Success multi-domain | Tool recall | Tool precision | Steps | Input tok | Cache read | Output tok | p50 s | p95 s | $/run | $/success |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0-all-tools@cc | 100% | 100% | 1.00 | 100% | 100% | 100% | 100% | 100% | 3.5 | 776,398 | 96% | 441 | 8.6 | 12.0 | 0.2939 | 0.2939 |
-| 1-curated@cc | 60% | 60% | 0.60 | 100% | 0% | 100% | 70% | 70% | 3.7 | 30,962 | 88% | 595 | 12.8 | 17.3 | 0.0390 | 0.0650 |
-| 2a-search@cc | 100% | 100% | 1.00 | 100% | 100% | 100% | 100% | 100% | 3.5 | 13,701 | 75% | 466 | 9.3 | 12.3 | 0.0315 | 0.0315 |
-| 4-code-mode@cc | 100% | 100% | 1.00 | 100% | 100% | 100% | 100% | 98% | 3.3 | 9,275 | 80% | 434 | 9.7 | 14.1 | 0.0196 | 0.0196 |
+| 0-all-tools@cc | 100% | 99% | 1.00 | 100% | 99% | 100% | 100% | 94% | 3.5 | 786,133 | 99% | 437 | 8.8 | 14.2 | 0.1906 | 0.1911 |
+| 1-curated@cc | 79% | 78% | 0.79 | 100% | 12% | 91% | 77% | 79% | 3.5 | 28,886 | 91% | 487 | 9.1 | 15.2 | 0.0292 | 0.0371 |
+| 2a-search@cc | 100% | 99% | 1.00 | 100% | 100% | 100% | 100% | 96% | 3.5 | 12,766 | 79% | 469 | 8.8 | 14.9 | 0.0265 | 0.0266 |
+| 4-code-mode@cc | 99% | 97% | 0.99 | 99% | 100% | 100% | 100% | 95% | 3.8 | 11,874 | 84% | 524 | 10.2 | 15.8 | 0.0226 | 0.0227 |
 
-Source: `evals/runs/pilot-cc-opus`.
+Source: `evals/runs/full-cc-opus`.
 <!-- results:end -->
 
 ## LangGraph twin: the same agent in two frameworks
@@ -80,7 +89,8 @@ The C# variant 2a is in the pilot above; the twin runs on the API (`langchain-an
 - [x] Fixture seeder and verifier with deterministic commit ids ([`docs/fixture.md`](docs/fixture.md))
 - [x] Fixture organization [toolscale-fixtures](https://github.com/toolscale-fixtures) seeded and verified (commit SHAs included)
 - [x] Pilot: 10 tasks × 1 trial, variants 0, 1, 2a, 4 on Opus through Claude Code
-- [ ] Full matrix (76 tasks × 5 trials), variants 2b and 3 (need API runs)
+- [x] Full matrix: 76 tasks × 5 trials, variants 0, 1, 2a, 4 on Opus through Claude Code (1,520 runs)
+- [ ] Variants 2b and 3 (need API runs)
 - [x] Variant 4, code mode: typed TypeScript SDK, Deno in a locked-down Docker container, RPC to the host gateway
 - [x] LangGraph twin of variant 2a (graph, SQLite checkpointer, `interrupt()` before writes), scored by the same harness
 - [x] Claude Code path: variants 0, 1, 2a, 4 as an MCP server driven by `claude -p` on a subscription, scored by the same harness; smoke-tested on public repositories
