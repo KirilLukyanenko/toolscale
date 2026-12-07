@@ -21,7 +21,7 @@ public static class FixtureCommands
         var gh = new GitHubAdminClient(http, token, dryRun: dryRun, log: Console.WriteLine);
         var work = Directory.CreateTempSubdirectory("toolscale-seed-").FullName;
         Console.WriteLine($"Seeding {spec.Org}{(dryRun ? " (dry run: nothing is sent)" : "")}");
-        await new Seeder(spec, gh, Console.WriteLine).SeedAsync(work, a.List("repos"), CancellationToken.None);
+        await new Seeder(spec, gh, Console.WriteLine).SeedAsync(work, a.List("repos"), CancellationToken.None, orgSettings: !a.Has("skip-org"));
         Console.WriteLine("Done. Next: toolscale verify-fixture");
         return 0;
     }

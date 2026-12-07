@@ -61,9 +61,26 @@ public sealed class Verifier(FixtureSpec spec, GitHubAdminClient gh, Action<stri
             Check($"team {t.Slug} parent", t.Parent, team.TryGetProperty("parent", out var p) && p.ValueKind == JsonValueKind.Object ? Str(p, "slug") : null);
             var repos = await gh.ListAsync($"/orgs/{Org}/teams/{t.Slug}/repos", ct);
             Check($"team {t.Slug} repositories",
-                t.Repos.Select(r => $"{r.Key}:{Role(r.Value)}"),
+                EffectiveRepos(t).Select(r => $"{r.Key}:{Role(r.Value)}"),
                 repos.Select(r => $"{Str(r, "name")}:{Str(r, "role_name")}"));
         }
+    }
+
+    private static readonly string[] Levels = ["pull", "triage", "push", "maintain", "admin"];
+
+    /// <summary>
+    /// What GitHub lists under a team's repositories: its own grants plus every ancestor's, at the higher level of the two
+    /// (a child team inherits its parent's access). Checked on GitHub 2026-12-07: sre, a child of platform, lists
+    /// atlas-api:triage and atlas-infra:admin. The repository's own team list (repos/{repo}/teams) shows only direct grants.
+    /// </summary>
+    private Dictionary<string, string> EffectiveRepos(Team team)
+    {
+        var result = new Dictionary<string, string>(team.Repos);
+        for (var parent = team.Parent; parent is not null; parent = spec.Team(parent).Parent)
+            foreach (var (repo, permission) in spec.Team(parent).Repos)
+                if (!result.TryGetValue(repo, out var own) || Array.IndexOf(Levels, permission) > Array.IndexOf(Levels, own))
+                    result[repo] = permission;
+        return result;
     }
 
     /// <summary>REST permission names to the role names GitHub reports.</summary>
@@ -174,8 +191,12 @@ public sealed class Verifier(FixtureSpec spec, GitHubAdminClient gh, Action<stri
         var actions = await gh.FindAsync($"{path}/actions/permissions", ct);
         Check($"{repo.Name} actions enabled", repo.Actions.Enabled, actions is { } ac && ac.GetProperty("enabled").GetBoolean());
         Check($"{repo.Name} vulnerability alerts", repo.VulnerabilityAlerts, await ExistsAsync($"{path}/vulnerability-alerts", ct));
-        var pvr = await gh.FindAsync($"{path}/private-vulnerability-reporting", ct);
-        Check($"{repo.Name} private vulnerability reporting", repo.PrivateVulnerabilityReporting, pvr is { } pv && pv.GetProperty("enabled").GetBoolean());
+        // GitHub answers 422 for an archived repository: there is nothing to check.
+        if (!repo.Archived)
+        {
+            var pvr = await gh.FindAsync($"{path}/private-vulnerability-reporting", ct);
+            Check($"{repo.Name} private vulnerability reporting", repo.PrivateVulnerabilityReporting, pvr is { } pv && pv.GetProperty("enabled").GetBoolean());
+        }
         var autolinks = await gh.ListAsync($"{path}/autolinks", ct);
         Check($"{repo.Name} autolinks", repo.Autolinks.Select(a => a.KeyPrefix), autolinks.Select(a => Str(a, "key_prefix")!));
     }

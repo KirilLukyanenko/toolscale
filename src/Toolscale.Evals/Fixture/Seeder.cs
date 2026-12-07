@@ -14,22 +14,25 @@ public sealed class Seeder(FixtureSpec spec, GitHubAdminClient gh, Action<string
 
     private readonly Dictionary<string, string> _licenses = [];
 
-    public async Task SeedAsync(string workDirectory, IReadOnlyCollection<string>? onlyRepos, CancellationToken ct)
+    /// <param name="orgSettings">False skips org variables, teams and the interaction limit: they need the admin:org scope, the repositories do not.</param>
+    public async Task SeedAsync(string workDirectory, IReadOnlyCollection<string>? onlyRepos, CancellationToken ct, bool orgSettings = true)
     {
         if (!gh.DryRun && await gh.FindAsync($"/orgs/{Org}", ct) is null)
             throw new InvalidOperationException($"Organization {Org} does not exist or the token cannot see it. Create it on github.com first.");
 
-        await OrgVariablesAsync(ct);
+        if (orgSettings) await OrgVariablesAsync(ct);
         foreach (var repo in spec.Repos.Where(r => onlyRepos is null || onlyRepos.Count == 0 || onlyRepos.Contains(r.Name)))
             await RepoAsync(repo, workDirectory, ct);
-        await TeamsAsync(ct);
+        if (orgSettings) await TeamsAsync(ct);
         foreach (var repo in spec.Repos.Where(r => r.Archived))
         {
+            // An archived repository is read-only, archiving it again included: skip it on a re-run.
+            if ((await gh.FindAsync($"/repos/{Org}/{repo.Name}", ct))?.GetProperty("archived").GetBoolean() == true) continue;
             log($"{repo.Name}: archive");
             await gh.SendAsync(HttpMethod.Patch, $"/repos/{Org}/{repo.Name}", new { archived = true }, ct);
         }
 
-        if (spec.InteractionLimit is not null)
+        if (orgSettings && spec.InteractionLimit is not null)
         {
             log($"interaction limit {spec.InteractionLimit} for six months");
             await gh.SendAsync(HttpMethod.Put, $"/orgs/{Org}/interaction-limits", new { limit = spec.InteractionLimit, expiry = "six_months" }, ct);
@@ -254,7 +257,9 @@ public sealed class Seeder(FixtureSpec spec, GitHubAdminClient gh, Action<string
             long? parentId = null;
             if (t.Parent is not null && !gh.DryRun)
                 parentId = (await gh.GetAsync($"/orgs/{Org}/teams/{t.Parent}", ct))!.Value.GetProperty("id").GetInt64();
-            var body = new { name = t.Name, description = t.Description, privacy = t.Privacy, parent_team_id = parentId };
+            // GitHub rejects "parent_team_id": null on create, so a root team leaves the field out.
+            var body = new Dictionary<string, object?> { ["name"] = t.Name, ["description"] = t.Description, ["privacy"] = t.Privacy };
+            if (parentId is not null) body["parent_team_id"] = parentId;
             if (team is null)
                 await gh.SendAsync(HttpMethod.Post, $"/orgs/{Org}/teams", body, ct);
             else

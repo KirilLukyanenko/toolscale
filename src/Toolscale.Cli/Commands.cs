@@ -71,7 +71,7 @@ public static class Commands
               catalog                 operation counts and tool-definition sizes per domain
               search <words>          BM25 search over the GET operations
               tasks                   every task with its expected answer, computed from the fixture
-              seed [--dry-run] [--repos a,b]   create the fixture in an existing org (TOOLSCALE_SEED_TOKEN)
+              seed [--dry-run] [--repos a,b] [--skip-org]   create the fixture in an existing org (TOOLSCALE_SEED_TOKEN); --skip-org leaves out what needs admin:org
               verify-fixture          compare the live org with the spec (TOOLSCALE_GITHUB_TOKEN)
               estimate [filters]      offline cost estimate, no API calls
               eval [filters] --max-usd <n> --approved "<who, when>"
