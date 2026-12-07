@@ -1,0 +1,98 @@
+[
+  {
+    "Variant": "0-all-tools@cc",
+    "Runs": 10,
+    "Tasks": 10,
+    "Trials": 1,
+    "Success": 1,
+    "PassAtTrials": 1,
+    "MeanF1": 1,
+    "ToolRecall": 1,
+    "ToolPrecision": 1,
+    "MeanSteps": 3.5,
+    "MeanInputTokens": 776397.5,
+    "MeanCacheReadShare": 0.9635998981217906,
+    "MeanOutputTokens": 441.4,
+    "P50Seconds": 8.6372042,
+    "P95Seconds": 11.950557659999998,
+    "MeanCostUsd": 0.29394302,
+    "CostPerSuccessUsd": 0.29394302,
+    "SuccessByTier": {
+      "common": 1,
+      "long-tail": 1,
+      "multi-domain": 1
+    }
+  },
+  {
+    "Variant": "1-curated@cc",
+    "Runs": 10,
+    "Tasks": 10,
+    "Trials": 1,
+    "Success": 0.6,
+    "PassAtTrials": 0.6,
+    "MeanF1": 0.6,
+    "ToolRecall": 0.7,
+    "ToolPrecision": 0.7037037037037037,
+    "MeanSteps": 3.7,
+    "MeanInputTokens": 30962.3,
+    "MeanCacheReadShare": 0.8763745372825866,
+    "MeanOutputTokens": 595,
+    "P50Seconds": 12.7526096,
+    "P95Seconds": 17.312702189999992,
+    "MeanCostUsd": 0.0390009,
+    "CostPerSuccessUsd": 0.0650015,
+    "SuccessByTier": {
+      "common": 1,
+      "long-tail": 0,
+      "multi-domain": 1
+    }
+  },
+  {
+    "Variant": "2a-search@cc",
+    "Runs": 10,
+    "Tasks": 10,
+    "Trials": 1,
+    "Success": 1,
+    "PassAtTrials": 1,
+    "MeanF1": 1,
+    "ToolRecall": 1,
+    "ToolPrecision": 1,
+    "MeanSteps": 3.5,
+    "MeanInputTokens": 13701.1,
+    "MeanCacheReadShare": 0.7467027987725983,
+    "MeanOutputTokens": 465.8,
+    "P50Seconds": 9.27378815,
+    "P95Seconds": 12.340950734999996,
+    "MeanCostUsd": 0.0314711,
+    "CostPerSuccessUsd": 0.0314711,
+    "SuccessByTier": {
+      "common": 1,
+      "long-tail": 1,
+      "multi-domain": 1
+    }
+  },
+  {
+    "Variant": "4-code-mode@cc",
+    "Runs": 10,
+    "Tasks": 10,
+    "Trials": 1,
+    "Success": 1,
+    "PassAtTrials": 1,
+    "MeanF1": 1,
+    "ToolRecall": 1,
+    "ToolPrecision": 0.975,
+    "MeanSteps": 3.3,
+    "MeanInputTokens": 9274.7,
+    "MeanCacheReadShare": 0.7979525364370968,
+    "MeanOutputTokens": 434.5,
+    "P50Seconds": 9.723706700000001,
+    "P95Seconds": 14.085886024999999,
+    "MeanCostUsd": 0.01957578,
+    "CostPerSuccessUsd": 0.01957578,
+    "SuccessByTier": {
+      "common": 1,
+      "long-tail": 1,
+      "multi-domain": 1
+    }
+  }
+]
