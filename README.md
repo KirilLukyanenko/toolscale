@@ -59,6 +59,7 @@ Measured numbers for both appear in the results table once the paid runs are app
 - [ ] First paid run
 - [x] Variant 4, code mode: typed TypeScript SDK, Deno in a locked-down Docker container, RPC to the host gateway
 - [x] LangGraph twin of variant 2a (graph, SQLite checkpointer, `interrupt()` before writes), scored by the same harness
+- [x] Claude Code path: variants 0, 1, 2a, 4 as an MCP server driven by `claude -p` on a subscription, scored by the same harness; smoke-tested on public repositories
 
 ## Run
 
@@ -77,6 +78,15 @@ stops at the cap, and appends a line to [`evals/budget.md`](evals/budget.md):
 ```powershell
 dotnet run --project src/Toolscale.Cli -- eval --variants 1,2a --tier common --trials 5 --max-usd 20 --approved 'owner, 2026-12-07, USD 20'
 dotnet run --project src/Toolscale.Cli -- report <run-id> --readme
+```
+
+Runs through Claude Code on a subscription instead of the API ([ADR-0011](docs/adr/0011-claude-code-runs.md)), for
+variants 0, 1, 2a and 4. Each run is `claude -p` with only the variant's tools, served by `toolscale mcp`; no API key
+is passed. Rows are labelled `@cc` and cost is the API-equivalent price of the tokens:
+
+```powershell
+dotnet run --project src/Toolscale.Cli -- eval-cc --variants 0,1,2a,4 --limit 10 --approved 'owner, 2026-12-07, Claude Code subscription'
+dotnet run --project src/Toolscale.Cli -- eval-cc --variants 2a --org <owner> --ask "<question>" --approved '...'   # one unscored question on any public owner
 ```
 
 Commits are scanned for secrets by gitleaks: run `git config core.hooksPath .githooks` once per clone.

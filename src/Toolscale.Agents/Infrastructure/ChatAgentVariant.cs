@@ -59,10 +59,13 @@ public abstract class ChatAgentVariant(IChatClient model, IGitHubGateway gateway
     }
 
     /// <summary>The tools this variant sends to the model, built against a throwaway run (for estimates and docs).</summary>
-    public IReadOnlyList<AITool> InspectTools()
+    public IReadOnlyList<AITool> InspectTools() => ToolsFor(new RunContext());
+
+    /// <summary>The tools of one run, submit_answer included: for hosts other than this class (the MCP bridge).</summary>
+    public IReadOnlyList<AITool> ToolsFor(RunContext run)
     {
-        var tools = BuildTools(new RunContext());
-        tools.Add(CommonTools.SubmitAnswer(new RunContext()));
+        var tools = BuildTools(run);
+        tools.Add(CommonTools.SubmitAnswer(run));
         return [.. tools];
     }
 

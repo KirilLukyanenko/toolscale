@@ -17,6 +17,8 @@ public static class Commands
             case "verify-fixture": return await FixtureCommands.VerifyAsync(new Args(rest));
             case "export-twin": return TwinCommands.Export(new Args(rest));
             case "import": return TwinCommands.Import(new Args(rest), rest.TakeWhile(r => !r.StartsWith("--", StringComparison.Ordinal)).ToList());
+            case "mcp": return await ClaudeCodeCommands.ServeAsync(new Args(rest));
+            case "eval-cc": return await ClaudeCodeCommands.EvalAsync(new Args(rest));
             case "estimate": return EvalCommands.Estimate(new Args(rest));
             case "eval": return await EvalCommands.EvalAsync(new Args(rest));
             case "report": return EvalCommands.Report(new Args(rest), rest.TakeWhile(r => !r.StartsWith("--", StringComparison.Ordinal)).ToList());
@@ -76,6 +78,8 @@ public static class Commands
                                       paid run: estimate, then run, budget line, summary
               export-twin             write the 2a catalog, prompt and tasks for the LangGraph twin
               import <run-id> <file> --model <m> --approved "..."   score runs made by the twin
+              eval-cc [filters] --approved "..."   the same tasks inside Claude Code on the subscription (variants 0, 1, 2a, 4)
+              eval-cc --variants 2a --org <owner> --ask "<question>" --approved "..."   one free question, not scored
               report <run-id>… [--readme]   summary table from runs.jsonl; --readme writes it into README.md
             filters: --variants 1,2a  --tasks c01,c02  --tier common  --limit 10  --trials 5  --model claude-opus-5-5
                      --effort medium  --parallel 4  --org toolscale-fixtures  --skip-verify

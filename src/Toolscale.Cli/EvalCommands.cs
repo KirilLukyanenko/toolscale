@@ -180,7 +180,7 @@ public static class EvalCommands
         return 0;
     }
 
-    private static string WriteSummary(string runs, string runId, IReadOnlyList<RunRecord> records)
+    internal static string WriteSummary(string runs, string runId, IReadOnlyList<RunRecord> records)
     {
         var summaries = Toolscale.Evals.Running.Report.Summarize(records);
         var model = string.Join(", ", records.Select(r => r.Model).Distinct());
