@@ -23,6 +23,7 @@ public static class EvalCommands
         ["2a-search"] = 7,
         ["2b-native-search"] = 6,
         ["3-router"] = 9,
+        ["4-code-mode"] = 5,
     };
 
     private sealed record Setup(AgentSettings Settings, OperationCatalog Catalog, FixtureSpec Spec, IReadOnlyList<EvalTask> Tasks,

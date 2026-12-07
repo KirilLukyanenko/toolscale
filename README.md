@@ -37,7 +37,7 @@ _No results yet._
 - [x] Fixture seeder and verifier with deterministic commit ids ([`docs/fixture.md`](docs/fixture.md))
 - [ ] Fixture organization created and seeded on GitHub (needs the owner: org creation is web-only)
 - [ ] First paid run
-- [ ] Code-mode sandbox (Deno in Docker, RPC to the host)
+- [x] Variant 4, code mode: typed TypeScript SDK, Deno in a locked-down Docker container, RPC to the host gateway
 - [ ] LangGraph twin
 
 ## Run

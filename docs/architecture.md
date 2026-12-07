@@ -49,7 +49,8 @@ emits a tool call per operation) is scored the same way as the others.
         │  0 all tools     1 curated     2a search    3 router+subagents     │  Microsoft Agent Framework
         │  ChatClientAgent over the Anthropic IChatClient, metered        │  (Microsoft.Agents.AI 1.28)
         │                                                                   │
-        │  2b native tool search: Messages API directly (defer_loading)    │  Anthropic C# SDK 13.17
+        │  2b native tool search: defer_loading tools + tool_search_tool    │  Anthropic C# SDK 13.17
+        │     passed through the same IChatClient                           │
         │  4  code mode: run_script → Docker (Deno, --network none) ⇄ RPC  │
         └──────────────────┬───────────────────────────────────────────────┘
                            │ every GitHub call
@@ -91,7 +92,7 @@ reads cost neither rate limit nor time, and the cache is part of the run record.
 | ADR | Decision |
 |---|---|
 | [0001](adr/0001-measure-not-pick.md) | Measure all approaches on one harness instead of picking one |
-| [0002](adr/0002-agent-framework-and-raw-api.md) | Microsoft Agent Framework where it fits; the raw Messages API where a provider feature needs it |
+| [0002](adr/0002-agent-framework-and-raw-api.md) | Microsoft Agent Framework for every variant; provider features pass through the Anthropic `IChatClient` |
 | [0003](adr/0003-tool-search.md) | Two tool-search variants: our BM25 meta-tools and Anthropic's native tool search |
 | [0004](adr/0004-router-and-domains.md) | Router with eight domain subagents, domains from OpenAPI tags |
 | [0005](adr/0005-code-mode-sandbox.md) | Code mode: TypeScript in a Docker sandbox with no network; API calls over RPC to the host |

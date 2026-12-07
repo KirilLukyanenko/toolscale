@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using Toolscale.Agents;
+using Toolscale.Agents.CodeMode;
 using Toolscale.Agents.Infrastructure;
 using Toolscale.Agents.Variants;
 using Toolscale.Core.Catalog;
@@ -9,7 +10,7 @@ namespace Toolscale.Cli;
 
 public static class Variants
 {
-    public static readonly string[] All = ["0-all-tools", "1-curated", "2a-search", "2b-native-search", "3-router"];
+    public static readonly string[] All = ["0-all-tools", "1-curated", "2a-search", "2b-native-search", "3-router", "4-code-mode"];
 
     public static IReadOnlyList<string> Resolve(IReadOnlyList<string> requested) =>
         requested.Count == 0 ? All
@@ -23,6 +24,7 @@ public static class Variants
         "2a-search" => new ToolSearchVariant(model, gateway, catalog, settings),
         "2b-native-search" => new NativeToolSearchVariant(model, gateway, catalog, settings),
         "3-router" => new RouterVariant(model, gateway, catalog, settings),
+        "4-code-mode" => new CodeModeVariant(model, gateway, catalog, settings, new DockerSandbox()),
         _ => throw new ArgumentException($"Unknown variant '{name}'."),
     };
 }

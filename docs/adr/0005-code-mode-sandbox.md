@@ -26,3 +26,16 @@ code needs a sandbox. The brief asked for "a Docker sandbox with network limited
 - Alternatives considered: Anthropic's hosted code execution with programmatic tool calling (no sandbox to run, but
   the scripts run on Anthropic's side and the calls still come back to us; a possible variant 4b), and C# scripting
   with Roslyn (slower start, less common in training data).
+
+## Implementation notes (2026-12-07)
+- Image `denoland/deno:alpine-2.9.8` (Deno 2.9.8). `docker run -i --rm --network none --read-only --tmpfs /tmp
+  --memory 256m --memory-swap 256m --cpus 1 --pids-limit 64 --user 1000:1000 --cap-drop ALL
+  --security-opt no-new-privileges`, runtime mounted read-only, `deno run --no-prompt --no-remote --no-npm` with no
+  `--allow-*` flag. The script is imported as a `data:` module, so Deno needs no read permission for it.
+- `src/Toolscale.Agents/CodeMode/runtime.ts` speaks the protocol: the first stdin line carries the script, then
+  `call` / `log` / `done` / `error` lines out and one answer line in per call. Calls are serialized.
+- The script is the body of an async function with `github` in scope; `github.paginate(method, params)` walks
+  pages. Scripts get raw JSON (no shaping: the data stays in the sandbox); the model sees only console output and the
+  return value, capped at 12,000 characters. Limits per script: 60 s, 200 API calls.
+- Tests run the real container when Docker is present: TypeScript runs, calls round-trip, errors carry the HTTP
+  status, and `fetch`, file reads and environment access all fail with `NotCapable`.

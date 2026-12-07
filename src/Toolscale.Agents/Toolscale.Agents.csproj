@@ -3,6 +3,9 @@
     <ProjectReference Include="..\Toolscale.Core\Toolscale.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="CodeMode/runtime.ts" LogicalName="toolscale.runtime.ts" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Anthropic" />
     <PackageReference Include="Microsoft.Agents.AI" />
     <PackageReference Include="Microsoft.Agents.AI.Anthropic" />
