@@ -260,11 +260,23 @@ public static class ClaudeCodeCommands
         return new CcResult(run, ccCost);
     }
 
-    private static void WriteMcpConfig(string path, string[] args) =>
+    private static void WriteMcpConfig(string path, string[] args)
+    {
+        var (command, all) = SelfCommand(System.Environment.ProcessPath!, System.Reflection.Assembly.GetEntryAssembly()?.Location, args);
         File.WriteAllText(path, JsonSerializer.Serialize(new
         {
-            mcpServers = new { toolscale = new { command = System.Environment.ProcessPath, args } },
+            mcpServers = new { toolscale = new { command, args = all } },
         }));
+    }
+
+    /// <summary>
+    /// How to start this CLI again. Started as <c>dotnet toolscale.dll</c>, the process is the dotnet host, so the dll
+    /// must come first; without it the MCP server never starts and Claude Code runs with no tools.
+    /// </summary>
+    public static (string Command, string[] Args) SelfCommand(string processPath, string? entryAssembly, string[] args) =>
+        Path.GetFileNameWithoutExtension(processPath).Equals("dotnet", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(entryAssembly)
+            ? (processPath, [entryAssembly, .. args])
+            : (processPath, args);
 
     /// <summary>
     /// One <c>claude -p</c> with no built-in tools except <paramref name="searchTool"/>, only the toolscale MCP server, and

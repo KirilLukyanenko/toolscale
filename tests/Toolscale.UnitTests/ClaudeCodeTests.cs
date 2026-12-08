@@ -71,6 +71,18 @@ public class ClaudeCodeTests
     }
 
     [Fact]
+    public void The_mcp_server_command_keeps_the_dll_when_started_through_dotnet()
+    {
+        var (command, args) = Toolscale.Cli.ClaudeCodeCommands.SelfCommand(@"C:\Program Files\dotnet\dotnet.exe", @"C:\t\toolscale.dll", ["mcp", "--variant", "2a"]);
+        Assert.Equal(@"C:\Program Files\dotnet\dotnet.exe", command);
+        Assert.Equal([@"C:\t\toolscale.dll", "mcp", "--variant", "2a"], args);
+
+        var (exe, exeArgs) = Toolscale.Cli.ClaudeCodeCommands.SelfCommand(@"C:\t\toolscale.exe", @"C:\t\toolscale.dll", ["mcp"]);
+        Assert.Equal(@"C:\t\toolscale.exe", exe);
+        Assert.Equal(["mcp"], exeArgs);
+    }
+
+    [Fact]
     public void A_run_that_never_reached_the_model_is_not_scored()
     {
         var crash = ClaudeCodeOutput.ToRun("1-curated", "t1", 1, "", "usage limit reached", null, 10, null, out _);
