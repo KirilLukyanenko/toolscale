@@ -83,6 +83,49 @@ public static class Report
         string Pct(double v) => (v * 100).ToString("F0", inv) + "%";
     }
 
+    /// <summary>
+    /// Every task a variant missed at least once: how often, and why in the scorer's or the run's words. Written next to
+    /// the summary as failures.md, so a reader can check each miss without opening runs.jsonl.
+    /// </summary>
+    public static string Failures(IReadOnlyList<RunRecord> records, string title)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine(title).AppendLine();
+        foreach (var variant in records.GroupBy(r => r.Variant).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var missed = variant.GroupBy(r => r.TaskId).Where(t => t.Any(r => !r.Success)).OrderBy(t => t.Key, StringComparer.Ordinal).ToList();
+            var runs = variant.Count();
+            sb.AppendLine($"## {variant.Key}").AppendLine();
+            if (missed.Count == 0)
+            {
+                sb.AppendLine($"No misses in {runs} runs.").AppendLine();
+                continue;
+            }
+
+            sb.AppendLine($"{variant.Count(r => !r.Success)} of {runs} runs missed, on {missed.Count} tasks.").AppendLine();
+            sb.AppendLine("| Task | Tier | Missed | Why |");
+            sb.AppendLine("|---|---|---:|---|");
+            foreach (var task in missed)
+            {
+                var why = task.Where(r => !r.Success).Select(r => Shorten(r.Failure ?? r.Reason ?? "")).Distinct().ToList();
+                sb.AppendLine($"| {task.Key} | {task.First().Tier} | {task.Count(r => !r.Success)}/{task.Count()} | " +
+                              $"{why[0]}{(why.Count > 1 ? $" <i>(+{why.Count - 1} other wording{(why.Count > 2 ? "s" : "")})</i>" : "")} |");
+            }
+
+            sb.AppendLine();
+        }
+
+        return sb.ToString();
+
+        static string Shorten(string s)
+        {
+            // Reasons quote JSON-escaped answers; quotes read better as quotes.
+            s = s.ReplaceLineEndings(" ").Replace("\\u0027", "'", StringComparison.Ordinal).Replace("\\u0022", "\"", StringComparison.Ordinal)
+                .Replace("|", "\\|", StringComparison.Ordinal);
+            return s.Length > 160 ? s[..157] + "..." : s;
+        }
+    }
+
     /// <summary>Replaces the text between the results markers in README.md.</summary>
     public static void UpdateReadme(string readmePath, string markdown)
     {

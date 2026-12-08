@@ -37,6 +37,24 @@ public class BatchTests
     }
 
     [Fact]
+    public void Failures_lists_each_missed_task_once_with_its_reasons()
+    {
+        var runs = new[]
+        {
+            Done("1-curated@cc", "c01", 1),
+            Done("1-curated@cc", "l01", 1) with { Success = false, Reason = "missing [jira-] extra [cannot | be determined]" },
+            Done("1-curated@cc", "l01", 2) with { Success = false, Reason = "missing [jira-] extra [cannot | be determined]" },
+            Done("2a-search@cc", "l01", 1),
+        };
+
+        var md = Report.Failures(runs, "# Misses");
+
+        Assert.Contains("2 of 3 runs missed, on 1 tasks.", md);
+        Assert.Contains("| l01 | common | 2/2 | missing [jira-] extra [cannot \\| be determined] |", md);
+        Assert.Contains("## 2a-search@cc\n\nNo misses in 1 runs.", md.ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
     public void The_label_must_match_so_api_and_claude_code_runs_do_not_cover_each_other()
     {
         var jobs = Batches.Pending(["2a-search"], Tasks, 1, [Done("2a-search", "c01", 1)], "@cc");
