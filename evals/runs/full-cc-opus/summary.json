@@ -72,6 +72,54 @@
     }
   },
   {
+    "Variant": "2b-cc-tool-search@cc",
+    "Runs": 91,
+    "Tasks": 76,
+    "Trials": 1,
+    "Success": 1,
+    "PassAtTrials": 1,
+    "MeanF1": 1,
+    "ToolRecall": 1,
+    "ToolPrecision": 0.9531135531135533,
+    "MeanSteps": 4.417582417582418,
+    "MeanInputTokens": 81970.46153846153,
+    "MeanCacheReadShare": 0.7583006647137853,
+    "MeanOutputTokens": 581.8241758241758,
+    "P50Seconds": 11.0826001,
+    "P95Seconds": 15.427621899999998,
+    "MeanCostUsd": 0.1227538593406593406593406593,
+    "CostPerSuccessUsd": 0.1227538593406593406593406593,
+    "SuccessByTier": {
+      "common": 1,
+      "long-tail": 1,
+      "multi-domain": 1
+    }
+  },
+  {
+    "Variant": "3-router@cc",
+    "Runs": 91,
+    "Tasks": 76,
+    "Trials": 1,
+    "Success": 0.989010989010989,
+    "PassAtTrials": 1,
+    "MeanF1": 0.989010989010989,
+    "ToolRecall": 0.9725274725274725,
+    "ToolPrecision": 0.8901851851851853,
+    "MeanSteps": 6.417582417582418,
+    "MeanInputTokens": 92312.27472527472,
+    "MeanCacheReadShare": 0.9022291845950318,
+    "MeanOutputTokens": 961.4505494505495,
+    "P50Seconds": 17.906546,
+    "P95Seconds": 39.27482619999999,
+    "MeanCostUsd": 0.0775157604395604395604395604,
+    "CostPerSuccessUsd": 0.0783770466666666666666666667,
+    "SuccessByTier": {
+      "common": 0.9841269841269841,
+      "long-tail": 1,
+      "multi-domain": 1
+    }
+  },
+  {
     "Variant": "4-code-mode@cc",
     "Runs": 380,
     "Tasks": 76,

@@ -42,6 +42,18 @@ Every task a variant missed at least once, with the scorer's reason. Generated b
 |---|---|---:|---|
 | c31 | common | 1/5 | missing [ci, release, deploy storefront] extra [{"atlas-api":["ci","release"],"atlas-web":["deploy storefront"]}] |
 
+## 2b-cc-tool-search@cc
+
+No misses in 91 runs.
+
+## 3-router@cc
+
+1 of 91 runs missed, on 1 tasks.
+
+| Task | Tier | Missed | Why |
+|---|---|---:|---|
+| c15 | common | 1/2 | got "Could not be determined: the specialists returned no data for PR #12 in toolscale-fixtures/atlas-api." |
+
 ## 4-code-mode@cc
 
 2 of 380 runs missed, on 2 tasks.
