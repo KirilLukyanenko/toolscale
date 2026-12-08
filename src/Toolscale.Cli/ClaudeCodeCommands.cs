@@ -124,9 +124,8 @@ public static class ClaudeCodeCommands
 
         // A run id can be filled in batches: jobs already in its runs.jsonl are skipped.
         var file = Path.Combine(runsDir, runId, "runs.jsonl");
-        var done = File.Exists(file) ? EvalRunner.Read(file).Select(r => (r.Variant, r.TaskId, r.Trial)).ToHashSet() : [];
-        var jobs = (from trial in Enumerable.Range(1, trials) from task in tasks from v in requested select (trial, task, v))
-            .Where(j => !done.Contains((j.v + "@cc", j.task.Id, j.trial))).ToList();
+        var done = File.Exists(file) ? EvalRunner.Read(file) : [];
+        var jobs = Batches.Pending(requested, tasks, trials, done, "@cc");
         Console.WriteLine($"Claude Code on the subscription: {jobs.Count} runs ({requested.Count} variants × {tasks.Count} tasks × {trials}" +
                           (done.Count > 0 ? $", {done.Count} already in {runId}" : "") + $"), model {model}, effort {effort}.");
         var unscored = 0;
@@ -135,13 +134,13 @@ public static class ClaudeCodeCommands
         {
         await Parallel.ForEachAsync(jobs, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(a.Get("parallel") ?? "2"), CancellationToken = stop.Token }, async (job, ct) =>
         {
-            var r = await RunOneAsync(job.v, job.task.Prompt, spec.Org, model, effort, a.Get("tool-search"), catalog, job.task.Id, job.trial);
+            var r = await RunOneAsync(job.Variant, job.Task.Prompt, spec.Org, model, effort, a.Get("tool-search"), catalog, job.Task.Id, job.Trial);
             if (ClaudeCodeOutput.ModelNeverRan(r.Run))
             {
                 // A usage limit, an auth problem or a crash before the first request: not the model's answer, so not scored.
                 lock (gate)
                 {
-                    Console.WriteLine($"{job.v + "@cc",-17} {job.task.Id} t{job.trial} SKIP not scored: {r.Run.Failure}");
+                    Console.WriteLine($"{job.Variant + "@cc",-17} {job.Task.Id} t{job.Trial} SKIP not scored: {r.Run.Failure}");
                     if (++unscored >= 3)
                     {
                         Console.WriteLine("Three runs in a row never reached the model: stopping. Rerun with the same --run-id to continue.");
@@ -152,7 +151,7 @@ public static class ClaudeCodeCommands
                 return;
             }
 
-            var record = runner.Record(runId, model, job.task, r.Run);
+            var record = runner.Record(runId, model, job.Task, r.Run);
             lock (gate)
             {
                 unscored = 0;

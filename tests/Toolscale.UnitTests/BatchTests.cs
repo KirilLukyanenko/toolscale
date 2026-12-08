@@ -1,0 +1,46 @@
+using Toolscale.Evals.Running;
+using Toolscale.Evals.Tasks;
+
+namespace Toolscale.UnitTests;
+
+public class BatchTests
+{
+    private static readonly EvalTask[] Tasks =
+    [
+        new("c01", "common", ["repos"], AnswerKind.String, "q1", []),
+        new("l01", "long-tail", ["repos"], AnswerKind.String, "q2", []),
+    ];
+
+    private static RunRecord Done(string variant, string task, int trial) =>
+        new("run", "m", variant, task, "common", trial, true, 1, null, null, null, 1, 0, 0, 0, 0, 0, 0, 0, [], 1, 1, []);
+
+    [Fact]
+    public void A_fresh_run_id_gets_every_job_in_trial_major_order()
+    {
+        var jobs = Batches.Pending(["1-curated", "2a-search"], Tasks, 2, [], "@cc");
+
+        Assert.Equal(8, jobs.Count);
+        Assert.Equal(new Batches.Job(1, Tasks[0], "1-curated"), jobs[0]);
+        Assert.Equal(new Batches.Job(1, Tasks[0], "2a-search"), jobs[1]);
+        Assert.All(jobs.Take(4), j => Assert.Equal(1, j.Trial));
+    }
+
+    [Fact]
+    public void Recorded_jobs_are_skipped_and_raising_the_trials_adds_only_the_new_ones()
+    {
+        // Trial 1 done for both tasks, plus one job of trial 2: asking for 3 trials leaves the rest of 2 and all of 3.
+        var done = new[] { Done("2a-search@cc", "c01", 1), Done("2a-search@cc", "l01", 1), Done("2a-search@cc", "c01", 2) };
+
+        var jobs = Batches.Pending(["2a-search"], Tasks, 3, done, "@cc");
+
+        Assert.Equal([(2, "l01"), (3, "c01"), (3, "l01")], jobs.Select(j => (j.Trial, j.Task.Id)));
+    }
+
+    [Fact]
+    public void The_label_must_match_so_api_and_claude_code_runs_do_not_cover_each_other()
+    {
+        var jobs = Batches.Pending(["2a-search"], Tasks, 1, [Done("2a-search", "c01", 1)], "@cc");
+
+        Assert.Equal(2, jobs.Count);
+    }
+}
