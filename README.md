@@ -22,7 +22,7 @@ Anthropic C# SDK (`IChatClient`), plus a LangGraph twin of one variant for compa
 **Full matrix, 2026-12-07.** All 76 tasks (48 common, 17 long-tail, 11 multi-domain), five trials each, 1,520 runs.
 Claude Opus 5.5 at effort medium. The runs went through Claude Code on a subscription
 ([ADR-0011](docs/adr/0011-claude-code-runs.md)), so `@cc` rows run in Claude Code's loop. Variants 2b and 3 are not in it yet: their Claude Code counterparts
-passed a 3-task probe on 2026-12-08 and run next. `$` is what the reported tokens would cost at API prices
+passed a 3-task probe on 2026-12-08; their full run is pending. `$` is what the reported tokens would cost at API prices
 ([`evals/prices.json`](evals/prices.json)): about $102 for the whole matrix, paid by the subscription. pass^5 is the
 share of tasks solved in all five trials.
 
