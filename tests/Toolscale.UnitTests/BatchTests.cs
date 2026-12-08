@@ -55,6 +55,32 @@ public class BatchTests
     }
 
     [Fact]
+    public void The_results_chart_is_valid_svg_with_a_value_on_every_bar()
+    {
+        var runs = new[]
+        {
+            Done("1-curated@cc", "c01", 1) with { CostUsd = 0.03m },
+            Done("1-curated@cc", "l01", 1) with { Tier = "long-tail", Success = false, CostUsd = 0.03m },
+            Done("0-all-tools@cc", "c01", 1) with { CostUsd = 0.19m },
+            Done("0-all-tools@cc", "l01", 1) with { Tier = "long-tail", CostUsd = 0.19m },
+        };
+        var summaries = Report.Summarize(runs);
+
+        foreach (var dark in new[] { false, true })
+        {
+            var svg = System.Xml.Linq.XDocument.Parse(ResultsChart.Svg(summaries, "caption & more", dark));
+            var texts = svg.Descendants().Where(e => e.Name.LocalName == "text").Select(e => e.Value).ToList();
+            Assert.Contains("0 · all tools", texts);
+            Assert.Contains("1 · curated", texts);
+            Assert.Contains("100%", texts);
+            Assert.Contains("0%", texts);
+            Assert.Contains("$0.19", texts);
+            Assert.Contains("$0.030", texts);
+            Assert.Contains("caption & more", texts);
+        }
+    }
+
+    [Fact]
     public void The_label_must_match_so_api_and_claude_code_runs_do_not_cover_each_other()
     {
         var jobs = Batches.Pending(["2a-search"], Tasks, 1, [Done("2a-search", "c01", 1)], "@cc");

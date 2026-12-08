@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="244" viewBox="0 0 760 244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Long-tail tasks solved and cost per run, by variant">
+<rect width="760" height="244" fill="#0d1117"/>
+<text x="130" y="24" font-size="15" font-weight="600" fill="#efefef">Long-tail tasks solved</text>
+<text x="130" y="42" font-size="12" fill="#9c9c9c">share of runs, 17 rare-endpoint tasks</text>
+<text x="455" y="24" font-size="15" font-weight="600" fill="#efefef">Cost per run</text>
+<text x="455" y="42" font-size="12" fill="#9c9c9c">USD at API prices</text>
+<text x="118" y="73" dy="0.35em" text-anchor="end" font-size="13" fill="#efefef">0 &#183; all tools</text>
+<rect x="130.0" y="64" width="231.0" height="18" rx="4" fill="#338ced"/>
+<rect x="130.0" y="64" width="4.0" height="18" fill="#338ced"/>
+<text x="367.0" y="73" dy="0.35em" font-size="12" fill="#efefef">99%</text>
+<rect x="455.0" y="64" width="233.7" height="18" rx="4" fill="#338ced"/>
+<rect x="455.0" y="64" width="4.0" height="18" fill="#338ced"/>
+<text x="694.7" y="73" dy="0.35em" font-size="12" fill="#efefef">$0.19</text>
+<text x="118" y="107" dy="0.35em" text-anchor="end" font-size="13" fill="#efefef">1 &#183; curated</text>
+<rect x="130.0" y="98" width="27.5" height="18" rx="4" fill="#338ced"/>
+<rect x="130.0" y="98" width="4.0" height="18" fill="#338ced"/>
+<text x="163.5" y="107" dy="0.35em" font-size="12" fill="#efefef">12%</text>
+<rect x="455.0" y="98" width="35.8" height="18" rx="4" fill="#338ced"/>
+<rect x="455.0" y="98" width="4.0" height="18" fill="#338ced"/>
+<text x="496.8" y="107" dy="0.35em" font-size="12" fill="#efefef">$0.029</text>
+<text x="118" y="141" dy="0.35em" text-anchor="end" font-size="13" fill="#efefef">2a &#183; search</text>
+<rect x="130.0" y="132" width="233.7" height="18" rx="4" fill="#338ced"/>
+<rect x="130.0" y="132" width="4.0" height="18" fill="#338ced"/>
+<text x="369.7" y="141" dy="0.35em" font-size="12" fill="#efefef">100%</text>
+<rect x="455.0" y="132" width="32.5" height="18" rx="4" fill="#338ced"/>
+<rect x="455.0" y="132" width="4.0" height="18" fill="#338ced"/>
+<text x="493.5" y="141" dy="0.35em" font-size="12" fill="#efefef">$0.027</text>
+<text x="118" y="175" dy="0.35em" text-anchor="end" font-size="13" fill="#efefef">4 &#183; code mode</text>
+<rect x="130.0" y="166" width="233.7" height="18" rx="4" fill="#338ced"/>
+<rect x="130.0" y="166" width="4.0" height="18" fill="#338ced"/>
+<text x="369.7" y="175" dy="0.35em" font-size="12" fill="#efefef">100%</text>
+<rect x="455.0" y="166" width="27.7" height="18" rx="4" fill="#338ced"/>
+<rect x="455.0" y="166" width="4.0" height="18" fill="#338ced"/>
+<text x="488.7" y="175" dy="0.35em" font-size="12" fill="#efefef">$0.023</text>
+<line x1="130" y1="58" x2="130" y2="190" stroke="#3a3f47" stroke-width="1"/>
+<line x1="455" y1="58" x2="455" y2="190" stroke="#3a3f47" stroke-width="1"/>
+<text x="130" y="228" font-size="12" fill="#9c9c9c">claude-opus-5-5, 76 tasks &#215; 5 trials, run full-cc-opus. Common tasks: 99–100% for every variant.</text>
+</svg>

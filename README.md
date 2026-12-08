@@ -43,10 +43,16 @@ What it shows:
   are at 99–100%.
 
 The 10-task pilot that came first ([`evals/runs/pilot-cc-opus/`](evals/runs/pilot-cc-opus/)) showed the same picture.
-Every run that used a model is in [`evals/budget.md`](evals/budget.md); raw runs are in
+Every miss with the scorer's reason is in [`failures.md`](evals/runs/full-cc-opus/failures.md). Every run that used a model is
+in [`evals/budget.md`](evals/budget.md); raw runs are in
 [`evals/runs/full-cc-opus/`](evals/runs/full-cc-opus/).
 
 <!-- results:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/results-dark.svg">
+  <img alt="Long-tail tasks solved and cost per run, by variant (the same numbers are in the table below)" src="docs/img/results-light.svg">
+</picture>
+
 **claude-opus-5-5**, 76 tasks, run `full-cc-opus`
 
 | Variant | Success | pass^5 | F1 | Success common | Success long-tail | Success multi-domain | Tool recall | Tool precision | Steps | Input tok | Cache read | Output tok | p50 s | p95 s | $/run | $/success |

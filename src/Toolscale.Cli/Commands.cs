@@ -80,7 +80,7 @@ public static class Commands
               import <run-id> <file> --model <m> --approved "..."   score runs made by the twin
               eval-cc [filters] --approved "..."   the same tasks inside Claude Code on the subscription (variants 0, 1, 2a, 4)
               eval-cc --variants 2a --org <owner> --ask "<question>" --approved "..."   one free question, not scored
-              report <run-id>… [--readme]   summary table from runs.jsonl; --readme writes it into README.md
+              report <run-id>… [--readme]   summary table and failures.md from runs.jsonl; --readme writes the table and the docs/img chart into README.md
             filters: --variants 1,2a  --tasks c01,c02  --tier common  --limit 10  --trials 5  --model claude-opus-5-5
                      --effort medium  --parallel 4  --org toolscale-fixtures  --skip-verify
             """);

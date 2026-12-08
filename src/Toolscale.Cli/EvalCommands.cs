@@ -172,8 +172,23 @@ public static class EvalCommands
         Console.WriteLine(markdown);
         if (a.Has("readme"))
         {
+            // The picture above the table: light and dark SVGs from the same summaries, GitHub picks by theme.
+            var summaries = Toolscale.Evals.Running.Report.Summarize(records);
+            var common = summaries.Select(s => s.SuccessByTier.GetValueOrDefault("common")).ToList();
+            var caption = $"{string.Join(", ", records.Select(r => r.Model).Distinct())}, {records.Select(r => r.TaskId).Distinct().Count()} tasks × " +
+                          $"{summaries.Min(s => s.Trials)} trials, run {positional[0]}. Common tasks: {common.Min() * 100:F0}–{common.Max() * 100:F0}% for every variant.";
+            var img = RepoPaths.Resolve("docs/img");
+            Directory.CreateDirectory(img);
+            File.WriteAllText(Path.Combine(img, "results-light.svg"), ResultsChart.Svg(summaries, caption, dark: false));
+            File.WriteAllText(Path.Combine(img, "results-dark.svg"), ResultsChart.Svg(summaries, caption, dark: true));
+            const string picture = """
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="docs/img/results-dark.svg">
+                  <img alt="Long-tail tasks solved and cost per run, by variant (the same numbers are in the table below)" src="docs/img/results-light.svg">
+                </picture>
+                """;
             Toolscale.Evals.Running.Report.UpdateReadme(RepoPaths.Resolve("README.md"),
-                markdown + $"\nSource: `evals/runs/{string.Join("`, `evals/runs/", positional)}`.\n");
+                picture + "\n\n" + markdown + $"\nSource: `evals/runs/{string.Join("`, `evals/runs/", positional)}`.\n");
             Console.WriteLine("README.md updated.");
         }
 
