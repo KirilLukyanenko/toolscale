@@ -21,8 +21,8 @@ Anthropic C# SDK (`IChatClient`), plus a LangGraph twin of one variant for compa
 
 **Full matrix, 2026-12-07.** All 76 tasks (48 common, 17 long-tail, 11 multi-domain), five trials each, 1,520 runs.
 Claude Opus 5.5 at effort medium. The runs went through Claude Code on a subscription
-([ADR-0011](docs/adr/0011-claude-code-runs.md)), so `@cc` rows run in Claude Code's loop. Variants 2b and 3 need the
-API and are not in it yet. `$` is what the reported tokens would cost at API prices
+([ADR-0011](docs/adr/0011-claude-code-runs.md)), so `@cc` rows run in Claude Code's loop. Variants 2b and 3 are not in it yet: their Claude Code counterparts
+passed a 3-task probe on 2026-12-08 and run next. `$` is what the reported tokens would cost at API prices
 ([`evals/prices.json`](evals/prices.json)): about $102 for the whole matrix, paid by the subscription. pass^5 is the
 share of tasks solved in all five trials.
 
@@ -96,7 +96,8 @@ The C# variant 2a is in the pilot above; the twin runs on the API (`langchain-an
 - [x] Fixture organization [toolscale-fixtures](https://github.com/toolscale-fixtures) seeded and verified (commit SHAs included)
 - [x] Pilot: 10 tasks × 1 trial, variants 0, 1, 2a, 4 on Opus through Claude Code
 - [x] Full matrix: 76 tasks × 5 trials, variants 0, 1, 2a, 4 on Opus through Claude Code (1,520 runs)
-- [ ] Variants 2b and 3 (need API runs)
+- [x] Claude Code counterparts of 2b (Claude Code's own tool search) and 3 (router with nested `claude -p` specialists): probe on 3 tasks, 3/3 each
+- [ ] Full matrix for 2b and 3 through Claude Code; the API versions of 2b and 3 and the LangGraph twin (need API runs)
 - [x] Variant 4, code mode: typed TypeScript SDK, Deno in a locked-down Docker container, RPC to the host gateway
 - [x] LangGraph twin of variant 2a (graph, SQLite checkpointer, `interrupt()` before writes), scored by the same harness
 - [x] Claude Code path: variants 0, 1, 2a, 4 as an MCP server driven by `claude -p` on a subscription, scored by the same harness; smoke-tested on public repositories
@@ -121,8 +122,9 @@ dotnet run --project src/Toolscale.Cli -- report <run-id> --readme
 ```
 
 Runs through Claude Code on a subscription instead of the API ([ADR-0011](docs/adr/0011-claude-code-runs.md)), for
-variants 0, 1, 2a and 4. Each run is `claude -p` with only the variant's tools, served by `toolscale mcp`; no API key
-is passed. Rows are labelled `@cc` and cost is the API-equivalent price of the tokens:
+variants 0, 1, 2a and 4, and for Claude Code counterparts of 2b and 3 (`2b-cc-tool-search@cc` uses Claude Code's
+tool search; `3-router@cc` runs each specialist as a nested `claude -p`). Each run is `claude -p` with only the
+variant's tools, served by `toolscale mcp`; no API key is passed. Rows are labelled `@cc` and cost is the API-equivalent price of the tokens:
 
 ```powershell
 dotnet run --project src/Toolscale.Cli -- eval-cc --variants 0,1,2a,4 --limit 10 --approved 'owner, 2026-12-07, Claude Code subscription'

@@ -17,7 +17,7 @@ public class BatchTests
     [Fact]
     public void A_fresh_run_id_gets_every_job_in_trial_major_order()
     {
-        var jobs = Batches.Pending(["1-curated", "2a-search"], Tasks, 2, [], "@cc");
+        var jobs = Batches.Pending(["1-curated", "2a-search"], Tasks, 2, [], v => v + "@cc");
 
         Assert.Equal(8, jobs.Count);
         Assert.Equal(new Batches.Job(1, Tasks[0], "1-curated"), jobs[0]);
@@ -31,7 +31,7 @@ public class BatchTests
         // Trial 1 done for both tasks, plus one job of trial 2: asking for 3 trials leaves the rest of 2 and all of 3.
         var done = new[] { Done("2a-search@cc", "c01", 1), Done("2a-search@cc", "l01", 1), Done("2a-search@cc", "c01", 2) };
 
-        var jobs = Batches.Pending(["2a-search"], Tasks, 3, done, "@cc");
+        var jobs = Batches.Pending(["2a-search"], Tasks, 3, done, v => v + "@cc");
 
         Assert.Equal([(2, "l01"), (3, "c01"), (3, "l01")], jobs.Select(j => (j.Trial, j.Task.Id)));
     }
@@ -83,7 +83,7 @@ public class BatchTests
     [Fact]
     public void The_label_must_match_so_api_and_claude_code_runs_do_not_cover_each_other()
     {
-        var jobs = Batches.Pending(["2a-search"], Tasks, 1, [Done("2a-search", "c01", 1)], "@cc");
+        var jobs = Batches.Pending(["2a-search"], Tasks, 1, [Done("2a-search", "c01", 1)], v => v + "@cc");
 
         Assert.Equal(2, jobs.Count);
     }

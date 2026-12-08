@@ -53,6 +53,24 @@ public class ClaudeCodeTests
     }
 
     [Fact]
+    public void Specialist_calls_from_the_log_count_toward_the_router_run()
+    {
+        const string router = """{"num_turns":2,"usage":{"input_tokens":10,"cache_read_input_tokens":900,"output_tokens":50}}""";
+        const string specialist = """{"num_turns":3,"result":"atlas-api","usage":{"input_tokens":5,"cache_creation_input_tokens":2000,"output_tokens":80}}""";
+        var spec = ClaudeCodeOutput.Read(specialist, "", "org", 700);
+        var log = Answered with { SubagentCalls = spec.Calls };
+
+        var run = ClaudeCodeOutput.ToRun("3-router", "t1", 1, router, "", log, 1000, null, out _);
+
+        Assert.Equal("atlas-api", spec.Text);
+        Assert.Null(spec.Error);
+        Assert.Equal(5, run.Steps); // 2 router turns + 3 specialist turns
+        Assert.Equal(["main", "org"], run.ModelCalls.Select(c => c.Agent).Distinct());
+        Assert.Equal(910 + 2005, run.ModelCalls.Sum(c => c.InputTokens));
+        Assert.Equal(130, run.OutputTokens);
+    }
+
+    [Fact]
     public void A_run_that_never_reached_the_model_is_not_scored()
     {
         var crash = ClaudeCodeOutput.ToRun("1-curated", "t1", 1, "", "usage limit reached", null, 10, null, out _);

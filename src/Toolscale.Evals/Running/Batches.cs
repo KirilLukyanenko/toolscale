@@ -11,15 +11,15 @@ public static class Batches
     /// Every (trial, task, variant) up to <paramref name="trials"/>, trial-major with variants interleaved like
     /// <see cref="EvalRunner"/>, minus the ones already recorded in <paramref name="done"/>.
     /// </summary>
-    /// <param name="label">Suffix the records carry after the variant name, such as <c>@cc</c>.</param>
+    /// <param name="label">The name a variant's records carry, such as <c>2a-search@cc</c>; the variant name itself by default.</param>
     public static IReadOnlyList<Job> Pending(IReadOnlyList<string> variants, IReadOnlyList<EvalTask> tasks, int trials,
-        IEnumerable<RunRecord> done, string label = "")
+        IEnumerable<RunRecord> done, Func<string, string>? label = null)
     {
         var have = done.Select(r => (r.Variant, r.TaskId, r.Trial)).ToHashSet();
         return (from trial in Enumerable.Range(1, trials)
                 from task in tasks
                 from variant in variants
-                where !have.Contains((variant + label, task.Id, trial))
+                where !have.Contains(((label ?? (v => v))(variant), task.Id, trial))
                 select new Job(trial, task, variant)).ToList();
     }
 }

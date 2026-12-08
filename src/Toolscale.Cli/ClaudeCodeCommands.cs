@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 using Toolscale.Agents;
 using Toolscale.Agents.Infrastructure;
+using Toolscale.Agents.Variants;
 using Toolscale.Core.Catalog;
 using Toolscale.Core.GitHub;
 using Toolscale.Evals.Fixture;
@@ -23,8 +24,15 @@ namespace Toolscale.Cli;
 /// </summary>
 public static class ClaudeCodeCommands
 {
-    /// <summary>Variants whose tools are plain functions. 2b needs the API's own tool search and 3 calls a model inside its tools.</summary>
-    public static readonly string[] Supported = ["0-all-tools", "1-curated", "2a-search", "4-code-mode"];
+    /// <summary>
+    /// Variants that run in Claude Code. 2b and 3 run as their Claude Code counterparts: 2b serves every operation and
+    /// lets Claude Code's own tool search defer them (not the API's server-side tool search), and 3 runs each
+    /// specialist as a nested <c>claude -p</c> that sees only its domain's operations.
+    /// </summary>
+    public static readonly string[] Supported = ["0-all-tools", "1-curated", "2a-search", "2b-native-search", "3-router", "4-code-mode"];
+
+    /// <summary>The name a variant's rows carry, before <c>@cc</c>: 2b says whose tool search it is.</summary>
+    public static string Label(string variant) => variant == "2b-native-search" ? "2b-cc-tool-search" : variant;
 
     private static GitHubOptions GitHub(string org) => new()
     {
@@ -37,28 +45,83 @@ public static class ClaudeCodeCommands
 
     public static async Task<int> ServeAsync(Args a)
     {
-        var name = Variants.Resolve([a.Require("variant")])[0];
         var org = a.Get("org") ?? "toolscale-fixtures";
         var logFile = a.Require("log");
         var catalog = OperationCatalog.Load(RepoPaths.Resolve(RepoPaths.OpenApiFile));
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        var variant = Variants.Create(name, new EvalCommands.OfflineChatClient(), new HttpGitHubGateway(http, GitHub(org)), catalog,
-            new AgentSettings { FixtureOrg = org });
+        var gateway = new HttpGitHubGateway(http, GitHub(org));
+        var settings = new AgentSettings { FixtureOrg = org };
         var run = new RunContext();
+        var subagentCalls = new List<ModelCall>();
         var gate = new Lock();
         void Save()
         {
             lock (gate)
-                File.WriteAllText(logFile, JsonSerializer.Serialize(new ClaudeCodeLog(run.Answer, run.Notes, run.ApiCalls.Calls)));
+                File.WriteAllText(logFile, JsonSerializer.Serialize(new ClaudeCodeLog(run.Answer, run.Notes, run.ApiCalls.Calls, [.. subagentCalls])));
         }
 
-        var tools = variant.ToolsFor(run).OfType<AIFunction>().Select(f => McpServerTool.Create(new SavingFunction(f, Save))).ToList();
+        IEnumerable<AIFunction> functions;
+        if (a.Get("domain") is { } domain)
+        {
+            // A specialist of variant 3: only its domain's operations, no submit_answer (it answers in text).
+            functions = catalog.InDomain(domain).Select(op => (AIFunction)new OperationFunction(op, gateway, run));
+        }
+        else
+        {
+            var name = Variants.Resolve([a.Require("variant")])[0];
+            if (name == "3-router")
+            {
+                var model = a.Get("model") ?? "claude-opus-5-5";
+                var effort = a.Get("effort") ?? "medium";
+                functions = RouterVariant.SpecialistTools((d, question, ct) => AskSpecialistAsync(d, question, org, model, effort, settings, run, subagentCalls, gate, ct))
+                    .Append(CommonTools.SubmitAnswer(run)).OfType<AIFunction>();
+            }
+            else
+            {
+                functions = Variants.Create(name, new EvalCommands.OfflineChatClient(), gateway, catalog, settings).ToolsFor(run).OfType<AIFunction>();
+            }
+        }
+
+        var tools = functions.Select(f => McpServerTool.Create(new SavingFunction(f, Save))).ToList();
         Save();
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.ClearProviders(); // stdout belongs to the protocol
         builder.Services.AddMcpServer().WithStdioServerTransport().WithTools(tools);
         await builder.Build().RunAsync();
         return 0;
+    }
+
+    /// <summary>
+    /// One question to a variant-3 specialist: a nested <c>claude -p</c> whose MCP server has only the domain's
+    /// operations. Its GitHub calls and model usage are folded into the router's run, so the row counts them.
+    /// </summary>
+    private static async Task<string> AskSpecialistAsync(string domain, string question, string org, string model, string effort,
+        AgentSettings settings, RunContext run, List<ModelCall> subagentCalls, Lock gate, CancellationToken ct)
+    {
+        var dir = Directory.CreateTempSubdirectory("toolscale-cc-" + domain + "-").FullName;
+        try
+        {
+            var log = Path.Combine(dir, "run.json");
+            var mcp = Path.Combine(dir, "mcp.json");
+            WriteMcpConfig(mcp, ["mcp", "--domain", domain, "--org", org, "--log", log]);
+            var (stdout, stderr, failure, ms) = await RunClaudeAsync(question,
+                RouterVariant.SpecialistInstructions(settings, Domains.Descriptions[domain]), mcp, model, effort,
+                maxTurns: settings.MaxSubagentSteps, searchTool: "", toolSearch: "false", TimeSpan.FromMinutes(5), ct);
+
+            var result = ClaudeCodeOutput.Read(stdout, stderr, domain, ms);
+            var subLog = File.Exists(log) ? JsonSerializer.Deserialize<ClaudeCodeLog>(File.ReadAllText(log)) : null;
+            lock (gate)
+            {
+                subagentCalls.AddRange(result.Calls);
+                foreach (var call in subLog?.ApiCalls ?? []) run.ApiCalls.Add(call);
+            }
+
+            return failure ?? result.Error ?? result.Text ?? "(the specialist gave no answer)";
+        }
+        finally
+        {
+            try { Directory.Delete(dir, recursive: true); } catch (IOException) { }
+        }
     }
 
     private sealed class SavingFunction(AIFunction inner, Action save) : DelegatingAIFunction(inner)
@@ -125,7 +188,7 @@ public static class ClaudeCodeCommands
         // A run id can be filled in batches: jobs already in its runs.jsonl are skipped.
         var file = Path.Combine(runsDir, runId, "runs.jsonl");
         var done = File.Exists(file) ? EvalRunner.Read(file) : [];
-        var jobs = Batches.Pending(requested, tasks, trials, done, "@cc");
+        var jobs = Batches.Pending(requested, tasks, trials, done, v => Label(v) + "@cc");
         Console.WriteLine($"Claude Code on the subscription: {jobs.Count} runs ({requested.Count} variants × {tasks.Count} tasks × {trials}" +
                           (done.Count > 0 ? $", {done.Count} already in {runId}" : "") + $"), model {model}, effort {effort}.");
         var unscored = 0;
@@ -140,7 +203,7 @@ public static class ClaudeCodeCommands
                 // A usage limit, an auth problem or a crash before the first request: not the model's answer, so not scored.
                 lock (gate)
                 {
-                    Console.WriteLine($"{job.Variant + "@cc",-17} {job.Task.Id} t{job.Trial} SKIP not scored: {r.Run.Failure}");
+                    Console.WriteLine($"{Label(job.Variant) + "@cc",-17} {job.Task.Id} t{job.Trial} SKIP not scored: {r.Run.Failure}");
                     if (++unscored >= 3)
                     {
                         Console.WriteLine("Three runs in a row never reached the model: stopping. Rerun with the same --run-id to continue.");
@@ -182,41 +245,65 @@ public static class ClaudeCodeCommands
         var dir = Directory.CreateTempSubdirectory("toolscale-cc-").FullName;
         var log = Path.Combine(dir, "run.json");
         var mcp = Path.Combine(dir, "mcp.json");
-        File.WriteAllText(mcp, JsonSerializer.Serialize(new
-        {
-            mcpServers = new { toolscale = new { command = System.Environment.ProcessPath, args = new[] { "mcp", "--variant", variantName, "--org", org, "--log", log } } },
-        }));
+        WriteMcpConfig(mcp, ["mcp", "--variant", variantName, "--org", org, "--log", log, "--model", model, "--effort", effort]);
         var instructions = Variants.Create(variantName, new EvalCommands.OfflineChatClient(), new EvalCommands.OfflineGateway(), catalog,
             new AgentSettings { FixtureOrg = org }).Instructions;
 
-        var psi = new ProcessStartInfo("claude") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        // 2b keeps one built-in tool: Claude Code's tool search, which loads the deferred MCP tools it finds.
+        var is2b = variantName == "2b-native-search";
+        var (stdout, stderr, failure, ms) = await RunClaudeAsync(prompt, instructions, mcp, model, effort, maxTurns: 25,
+            searchTool: is2b ? "ToolSearch" : "", toolSearch: is2b ? "true" : toolSearch ?? "false", TimeSpan.FromMinutes(8), CancellationToken.None);
+
+        var runLog = File.Exists(log) ? JsonSerializer.Deserialize<ClaudeCodeLog>(File.ReadAllText(log)) : null;
+        var run = ClaudeCodeOutput.ToRun(Label(variantName), taskId, trial, stdout, stderr, runLog, ms, failure, out var ccCost);
+        try { Directory.Delete(dir, recursive: true); } catch (IOException) { }
+        return new CcResult(run, ccCost);
+    }
+
+    private static void WriteMcpConfig(string path, string[] args) =>
+        File.WriteAllText(path, JsonSerializer.Serialize(new
+        {
+            mcpServers = new { toolscale = new { command = System.Environment.ProcessPath, args } },
+        }));
+
+    /// <summary>
+    /// One <c>claude -p</c> with no built-in tools except <paramref name="searchTool"/>, only the toolscale MCP server, and
+    /// no API key in its environment: the subscription pays.
+    /// </summary>
+    /// <param name="toolSearch">ENABLE_TOOL_SEARCH: off unless asked, so the variant decides what the model sees.</param>
+    private static async Task<(string? Stdout, string? Stderr, string? Failure, double Ms)> RunClaudeAsync(string prompt, string systemPrompt,
+        string mcpConfig, string model, string effort, int maxTurns, string searchTool, string toolSearch, TimeSpan limit, CancellationToken ct)
+    {
+        // stdin closed: inside the MCP server, an inherited stdin would be the protocol pipe, and claude -p reads piped input.
+        var psi = new ProcessStartInfo("claude") { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         foreach (var arg in new[]
                  {
-                     "-p", prompt, "--model", model, "--effort", effort, "--system-prompt", instructions,
-                     "--restricted", "--tools", "", "--strict-mcp-config", "--mcp-config", mcp, "--allowedTools", "mcp__toolscale",
-                     "--output-format", "json", "--max-turns", "25",
+                     "-p", prompt, "--model", model, "--effort", effort, "--system-prompt", systemPrompt,
+                     "--restricted", "--tools", searchTool, "--strict-mcp-config", "--mcp-config", mcpConfig,
+                     "--allowedTools", "mcp__toolscale" + (searchTool.Length > 0 ? "," + searchTool : ""),
+                     "--output-format", "json", "--max-turns", maxTurns.ToString(System.Globalization.CultureInfo.InvariantCulture),
                  })
             psi.ArgumentList.Add(arg);
-        // The subscription pays, never an API key that happens to be in the environment.
         psi.Environment.Remove("ANTHROPIC_API_KEY");
         psi.Environment.Remove("ANTHROPIC_AUTH_TOKEN");
-        // Off unless asked: the variant decides what the model sees, not Claude Code's own deferral of MCP tools.
-        psi.Environment["ENABLE_TOOL_SEARCH"] = toolSearch ?? "false";
+        psi.Environment["ENABLE_TOOL_SEARCH"] = toolSearch;
 
         var started = Stopwatch.GetTimestamp();
         using var p = Process.Start(psi)!;
-        var stdout = p.StandardOutput.ReadToEndAsync();
-        var stderr = p.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        p.StandardInput.Close();
+        var stdout = p.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        var stderr = p.StandardError.ReadToEndAsync(CancellationToken.None);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(limit);
         string? failure = null;
         try { await p.WaitForExitAsync(timeout.Token); }
-        catch (OperationCanceledException) { p.Kill(entireProcessTree: true); failure = "timeout after 8 min"; }
-        var ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        catch (OperationCanceledException)
+        {
+            p.Kill(entireProcessTree: true);
+            failure = ct.IsCancellationRequested ? "cancelled" : $"timeout after {limit.TotalMinutes:F0} min";
+        }
 
-        var runLog = File.Exists(log) ? JsonSerializer.Deserialize<ClaudeCodeLog>(File.ReadAllText(log)) : null;
-        var run = ClaudeCodeOutput.ToRun(variantName, taskId, trial, failure is null ? await stdout : null, await stderr, runLog, ms, failure,
-            out var ccCost);
-        try { Directory.Delete(dir, recursive: true); } catch (IOException) { }
-        return new CcResult(run, ccCost);
+        var ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        return (failure is null ? await stdout : null, await stderr, failure, ms);
     }
 }
