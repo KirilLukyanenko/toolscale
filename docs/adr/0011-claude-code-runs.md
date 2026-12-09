@@ -50,3 +50,8 @@ built on Microsoft Agent Framework and call the Messages API, so they need a sec
   - 3: 100K input and $0.074 per run, 17 s median.
   - A nested `claude -p` needs its own closed stdin. Inside the MCP server, the inherited stdin is the protocol pipe;
     the first probe hung there until the 8-minute timeout.
+- Full run of the counterparts, 2026-12-08 to 2026-12-09 (760 runs in `full-cc-opus`, about $73 API-equivalent):
+  2b 100% (380 of 380, $0.12 a run), 3 99.7% ($0.070 a run, p95 39 s).
+  - Started as `dotnet toolscale.dll`, the CLI first wrote the MCP command as `dotnet mcp ...`. The server never
+    started and Claude Code ran with no tools (1 turn, no answer). The four runs it produced were dropped; the command
+    now keeps the dll.

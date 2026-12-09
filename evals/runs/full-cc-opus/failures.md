@@ -44,15 +44,15 @@ Every task a variant missed at least once, with the scorer's reason. Generated b
 
 ## 2b-cc-tool-search@cc
 
-No misses in 91 runs.
+No misses in 380 runs.
 
 ## 3-router@cc
 
-1 of 91 runs missed, on 1 tasks.
+1 of 380 runs missed, on 1 tasks.
 
 | Task | Tier | Missed | Why |
 |---|---|---:|---|
-| c15 | common | 1/2 | got "Could not be determined: the specialists returned no data for PR #12 in toolscale-fixtures/atlas-api." |
+| c15 | common | 1/5 | got "Could not be determined: the specialists returned no data for PR #12 in toolscale-fixtures/atlas-api." |
 
 ## 4-code-mode@cc
 

@@ -19,27 +19,33 @@ Anthropic C# SDK (`IChatClient`), plus a LangGraph twin of one variant for compa
 
 ## Results
 
-**Full matrix, 2026-12-07.** All 76 tasks (48 common, 17 long-tail, 11 multi-domain), five trials each, 1,520 runs.
-Claude Opus 5.5 at effort medium. The runs went through Claude Code on a subscription
-([ADR-0011](docs/adr/0011-claude-code-runs.md)), so `@cc` rows run in Claude Code's loop. Variants 2b and 3 are not in it yet: their Claude Code counterparts
-passed a 3-task probe on 2026-12-08; their full run is pending. `$` is what the reported tokens would cost at API prices
-([`evals/prices.json`](evals/prices.json)): about $102 for the whole matrix, paid by the subscription. pass^5 is the
+**Full matrix, 2026-12-07 to 2026-12-09.** All 76 tasks (48 common, 17 long-tail, 11 multi-domain), five trials each,
+six variants, 2,280 runs. Claude Opus 5.5 at effort medium. The runs went through Claude Code on a subscription
+([ADR-0011](docs/adr/0011-claude-code-runs.md)), so `@cc` rows run in Claude Code's loop. 2b and 3 are their Claude Code
+counterparts: `2b-cc-tool-search@cc` uses Claude Code's own tool search instead of the API's, and `3-router@cc` runs each
+specialist as a nested `claude -p`. `$` is what the reported tokens would cost at API prices
+([`evals/prices.json`](evals/prices.json)): about $175 for the whole matrix, paid by the subscription. pass^5 is the
 share of tasks solved in all five trials.
 
 What it shows:
 - **Opus did not get lost among 669 tools.** Variant 0 solved 99.7% of runs, as many as tool search. The cost is
-  input: about 786K tokens a run against 12–29K for the others, so $0.19 a run, 7–8× variants 2a and 4. Even that
+  input: about 786K tokens a run against 12–97K for the others, so $0.19 a run, 7–8× variants 2a and 4. Even that
   price depends on the prompt cache: 99% of those tokens are cache reads, and uncached the same runs would cost
   about $3.15 each.
 - **The curated set fails exactly on the long tail.** Its 33 tools cover common work (100%), but it solved only 2 of
   the 17 long-tail tasks (team repositories, Actions permissions, autolinks, vulnerability settings and so on) and
   failed the one multi-domain task (m04) that needs a team's repositories. It answered "cannot be determined" every time and never
   guessed.
+- **Every way of narrowing the tools works; they differ in price.** 2a, 2b, 3 and 4 all solved 99–100% of runs and all
+  17 long-tail tasks. Claude Code's own tool search (2b) missed nothing in 380 runs, but at $0.12 a run it costs 4.6×
+  our search (2a): each search is one more turn and loads the definitions it finds, about 82K input tokens a run
+  against 13K. The router (3) costs $0.070 and takes twice as long (p50 17 s, p95 39 s), because each specialist is a second
+  conversation; its one miss (c15) was a specialist that came back with no data.
 - **Tool search (2a) and code mode (4) solved everything at the lowest cost.** Code mode is the cheapest per run
   ($0.023): intermediate data stays in the sandbox. Its few misses are format, not knowledge: once it ended without
-  calling `submit_answer`, and on c31 ("workflows in atlas-api and atlas-web") every variant except 0 once grouped
+  calling `submit_answer`, and on c31 ("workflows in atlas-api and atlas-web") variants 1, 2a and 4 each once grouped
   the names by repository instead of returning one list. The wording invites that; the scorer stays strict.
-- **What decides between them is the cost and the long tail, not accuracy on common work.** On common tasks all four
+- **What decides between them is the cost and the long tail, not accuracy on common work.** On common tasks all six
   are at 99–100%.
 
 The 10-task pilot that came first ([`evals/runs/pilot-cc-opus/`](evals/runs/pilot-cc-opus/)) showed the same picture.
@@ -60,6 +66,8 @@ in [`evals/budget.md`](evals/budget.md); raw runs are in
 | 0-all-tools@cc | 100% | 99% | 1.00 | 100% | 99% | 100% | 100% | 94% | 3.5 | 786,133 | 99% | 437 | 8.8 | 14.2 | 0.1906 | 0.1911 |
 | 1-curated@cc | 79% | 78% | 0.79 | 100% | 12% | 91% | 77% | 79% | 3.5 | 28,886 | 91% | 487 | 9.1 | 15.2 | 0.0292 | 0.0371 |
 | 2a-search@cc | 100% | 99% | 1.00 | 100% | 100% | 100% | 100% | 96% | 3.5 | 12,766 | 79% | 469 | 8.8 | 14.9 | 0.0265 | 0.0266 |
+| 2b-cc-tool-search@cc | 100% | 100% | 1.00 | 100% | 100% | 100% | 100% | 95% | 4.5 | 82,256 | 76% | 590 | 10.3 | 15.7 | 0.1218 | 0.1218 |
+| 3-router@cc | 100% | 99% | 1.00 | 100% | 100% | 100% | 97% | 87% | 6.4 | 96,506 | 93% | 1,000 | 16.6 | 39.2 | 0.0699 | 0.0700 |
 | 4-code-mode@cc | 99% | 97% | 0.99 | 99% | 100% | 100% | 100% | 95% | 3.8 | 11,874 | 84% | 524 | 10.2 | 15.8 | 0.0226 | 0.0227 |
 
 Source: `evals/runs/full-cc-opus`.
@@ -97,7 +105,8 @@ The C# variant 2a is in the pilot above; the twin runs on the API (`langchain-an
 - [x] Pilot: 10 tasks × 1 trial, variants 0, 1, 2a, 4 on Opus through Claude Code
 - [x] Full matrix: 76 tasks × 5 trials, variants 0, 1, 2a, 4 on Opus through Claude Code (1,520 runs)
 - [x] Claude Code counterparts of 2b (Claude Code's own tool search) and 3 (router with nested `claude -p` specialists): probe on 3 tasks, 3/3 each
-- [ ] Full matrix for 2b and 3 through Claude Code; the API versions of 2b and 3 and the LangGraph twin (need API runs)
+- [x] Full matrix for 2b and 3 through Claude Code (760 runs, 2026-12-09)
+- [ ] The API versions of 2b and 3 and the LangGraph twin (need API runs)
 - [x] Variant 4, code mode: typed TypeScript SDK, Deno in a locked-down Docker container, RPC to the host gateway
 - [x] LangGraph twin of variant 2a (graph, SQLite checkpointer, `interrupt()` before writes), scored by the same harness
 - [x] Claude Code path: variants 0, 1, 2a, 4 as an MCP server driven by `claude -p` on a subscription, scored by the same harness; smoke-tested on public repositories
