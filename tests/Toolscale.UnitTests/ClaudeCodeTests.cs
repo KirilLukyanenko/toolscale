@@ -73,12 +73,15 @@ public class ClaudeCodeTests
     [Fact]
     public void The_mcp_server_command_keeps_the_dll_when_started_through_dotnet()
     {
-        var (command, args) = Toolscale.Cli.ClaudeCodeCommands.SelfCommand(@"C:\Program Files\dotnet\dotnet.exe", @"C:\t\toolscale.dll", ["mcp", "--variant", "2a"]);
-        Assert.Equal(@"C:\Program Files\dotnet\dotnet.exe", command);
-        Assert.Equal([@"C:\t\toolscale.dll", "mcp", "--variant", "2a"], args);
+        var host = Path.Combine("dotnet-root", OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        var dll = Path.Combine("cli", "toolscale.dll");
+        var (command, args) = Toolscale.Cli.ClaudeCodeCommands.SelfCommand(host, dll, ["mcp", "--variant", "2a"]);
+        Assert.Equal(host, command);
+        Assert.Equal([dll, "mcp", "--variant", "2a"], args);
 
-        var (exe, exeArgs) = Toolscale.Cli.ClaudeCodeCommands.SelfCommand(@"C:\t\toolscale.exe", @"C:\t\toolscale.dll", ["mcp"]);
-        Assert.Equal(@"C:\t\toolscale.exe", exe);
+        var apphost = Path.Combine("cli", OperatingSystem.IsWindows() ? "toolscale.exe" : "toolscale");
+        var (exe, exeArgs) = Toolscale.Cli.ClaudeCodeCommands.SelfCommand(apphost, dll, ["mcp"]);
+        Assert.Equal(apphost, exe);
         Assert.Equal(["mcp"], exeArgs);
     }
 
